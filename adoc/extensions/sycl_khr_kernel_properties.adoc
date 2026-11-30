@@ -79,20 +79,21 @@ struct kernel {};
 ----
 
 Unlike the tag types in sycl_khr_properties, this tag type is a complete type
-because it is also the parameter type of the [code]#get()# member function
-described below.
+because it is also the parameter type of the
+[code]#sycl_khr_kernel_properties()# member function described below.
 
 '''
 
 A kernel that is defined as a named function object type [code]#T# can embed
-kernel properties by having a const-qualified [code]#get()# member function that
-takes a parameter of type [api]#khr::property::tag::kernel#.
+kernel properties by having a const-qualified
+[code]#sycl_khr_kernel_properties()# member function that takes a parameter of
+type [api]#khr::property::tag::kernel#.
 The return type [code]#R# of this function must be a property or properties list
 for which [api]#khr::is_property_or_list_for_v<R, khr::property::tag::kernel>#
 is [code]#true#; otherwise the program is ill formed and the implementation must
 issue a diagnostic.
-The implementation determines the properties from the return type of [code]#get#
-and does not call it.
+The implementation determines the properties from the return type of
+[code]#sycl_khr_kernel_properties# and does not call it.
 
 When [code]#T# is used as the kernel function of a kernel invocation function,
 the embedded properties apply to every function call operator of [code]#T#.
@@ -103,9 +104,9 @@ and the property values are the same.
 Otherwise, the program is ill formed and the implementation must issue a
 diagnostic.
 
-{note}A lambda expression cannot declare a [code]#get# member function, so a
-kernel defined as a lambda expression must use the attributes in
-<<sec:kernel.attributes>> instead.
+{note}A lambda expression cannot declare a [code]#sycl_khr_kernel_properties#
+member function, so a kernel defined as a lambda expression must use the
+attributes in <<sec:kernel.attributes>> instead.
 {endnote}
 
 [[sec:khr-kernel-properties-properties]]
@@ -223,7 +224,7 @@ struct Scale {
     data[it.get_global_linear_id()] *= 2.0f;
   }
 
-  auto get(sycl::khr::property::tag::kernel) const {
+  auto sycl_khr_kernel_properties(sycl::khr::property::tag::kernel) const {
     return sycl::khr::properties{sycl::khr::property::work_group_size<WG>,
                                  sycl::khr::property::sub_group_size<SG>};
   }
