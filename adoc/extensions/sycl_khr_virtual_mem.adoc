@@ -167,10 +167,9 @@ granularity_mode::minimum)# and [code]#numBytes# is a multiple of that
 granularity.
 
 _Effects:_ Reserves a virtual memory range of [code]#numBytes# bytes in
-[code]#syclContext#.
-The value of the function call is the starting address of the reserved range.
-The implementation attempts to reserve the range at [code]#start#; if it cannot
-do so, it selects another suitable address.
+[code]#syclContext#. The reservation begins at [code]#start# if the requested
+range can be reserved there. Otherwise, it begins at another suitable address.
+The value of the function call is the starting address of the reservation.
 
 A reservation is aligned to the context granularity, which need not equal or
 divide the device granularity used for mapping.
