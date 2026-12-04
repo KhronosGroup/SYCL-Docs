@@ -44,12 +44,12 @@ The APIs in this extension may be used only with devices that have
 The application must check that the relevant devices have this aspect before
 using the APIs.
 If it does not, the implementation throws a synchronous exception with the
-[api]#errc::feature_not_supported# error code.
+[code]#errc::feature_not_supported# error code.
 
 [[sec:khr-virtual-mem-device-aspect]]
 == Device aspect
 
-This extension adds the following aspect to [api]#sycl::aspect#:
+This extension adds the following aspect to [api]#aspect#:
 
 [source,c++,role=synopsis,id=api:aspect-khr-virtual-mem]
 ----
@@ -100,7 +100,7 @@ std::size_t get_mem_granularity(const context &syclContext,
 } // namespace sycl::khr
 ----
 
-.[apidef]#khr::get_mem_granularity(device, context, granularity_mode)#
+.[apititle]#khr::get_mem_granularity(device, context, granularity_mode)#
 [source,c++,role=synopsis,id=api:khr-get-mem-granularity-device-context]
 ----
 std::size_t get_mem_granularity(const device &syclDevice,
@@ -114,15 +114,15 @@ allocations on [code]#syclDevice# in [code]#syclContext#.
 
 _Throws:_
 
-* An exception with error code [api]#errc::invalid# if [code]#syclDevice# is
+* An exception with error code [code]#errc::invalid# if [code]#syclDevice# is
   neither contained in [code]#syclContext# nor a descendant device of a device
   contained in that context.
-* An exception with error code [api]#errc::feature_not_supported# if
+* An exception with error code [code]#errc::feature_not_supported# if
   [code]#syclDevice# does not have [api]#aspect::khr_virtual_mem#.
 
 If both conditions apply, the implementation may throw either exception.
 
-.[apidef]#khr::get_mem_granularity(context, granularity_mode)#
+.[apititle]#khr::get_mem_granularity(context, granularity_mode)#
 [source,c++,role=synopsis,id=api:khr-get-mem-granularity-context]
 ----
 std::size_t get_mem_granularity(const context &syclContext,
@@ -133,8 +133,8 @@ _Effects:_ The value of the function call is the granularity of virtual memory
 range reservations in [code]#syclContext#.
 [code]#mode# selects whether the minimum or recommended granularity is used.
 
-_Throws:_ An exception with error code [api]#errc::feature_not_supported# if any
-device in [code]#syclContext# does not have [api]#aspect::khr_virtual_mem#.
+_Throws:_ An exception with error code [code]#errc::feature_not_supported# if
+any device in [code]#syclContext# does not have [api]#aspect::khr_virtual_mem#.
 
 [[sec:khr-virtual-mem-reservations]]
 == Reserving virtual address ranges
@@ -154,7 +154,7 @@ void free_virtual_mem(std::uintptr_t ptr, std::size_t numBytes,
 } // namespace sycl::khr
 ----
 
-.[apidef]#khr::reserve_virtual_mem(std::uintptr_t, std::size_t, context)#
+.[apititle]#khr::reserve_virtual_mem(std::uintptr_t, std::size_t, context)#
 [source,c++,role=synopsis,id=api:khr-reserve-virtual-mem-at]
 ----
 std::uintptr_t reserve_virtual_mem(std::uintptr_t start, std::size_t numBytes,
@@ -167,8 +167,10 @@ granularity_mode::minimum)# and [code]#numBytes# is a multiple of that
 granularity.
 
 _Effects:_ Reserves a virtual memory range of [code]#numBytes# bytes in
-[code]#syclContext#. The reservation begins at [code]#start# if the requested
-range can be reserved there. Otherwise, it begins at another suitable address.
+[code]#syclContext#.
+The reservation begins at [code]#start# if the requested range can be reserved
+there.
+Otherwise, it begins at another suitable address.
 The value of the function call is the starting address of the reservation.
 
 A reservation is aligned to the context granularity, which need not equal or
@@ -181,25 +183,27 @@ reservation.
 
 _Throws:_
 
-* An exception with error code [api]#errc::feature_not_supported# if any device
+* An exception with error code [code]#errc::feature_not_supported# if any device
   in [code]#syclContext# does not have [api]#aspect::khr_virtual_mem#.
-* An exception with error code [api]#errc::invalid# if the implementation is
+* An exception with error code [code]#errc::invalid# if the implementation is
   unable to reserve a suitable virtual memory range at [code]#start# and is also
   unable to reserve a range at another suitable address.
-* An exception with error code [api]#errc::invalid# if [code]#numBytes# is zero.
+* An exception with error code [code]#errc::invalid# if [code]#numBytes# is
+  zero.
 
 If more than one condition applies, the implementation may throw any one of the
 exceptions specified for the applicable conditions.
 
-.[apidef]#khr::reserve_virtual_mem(std::size_t, context)#
+.[apititle]#khr::reserve_virtual_mem(std::size_t, context)#
 [source,c++,role=synopsis,id=api:khr-reserve-virtual-mem]
 ----
 std::uintptr_t reserve_virtual_mem(std::size_t numBytes, const context &syclContext);
 ----
 
-_Effects:_ Equivalent to calling [api]#khr::reserve_virtual_mem(std::uintptr_t,
-std::size_t, const context&)# with [code]#start# equal to zero and the given
-[code]#numBytes# and [code]#syclContext#.
+_Effects:_ Equivalent to calling the <<api:khr-reserve-virtual-mem-at,overload>>
+of [api]#khr::reserve_virtual_mem# that takes a starting address, with
+[code]#start# equal to zero and the given [code]#numBytes# and
+[code]#syclContext#.
 
 .[apidef]#khr::free_virtual_mem#
 [source,c++,role=synopsis,id=api:khr-free-virtual-mem]
@@ -269,7 +273,7 @@ physical_mem(const device &syclDevice, const context &syclContext,
              std::size_t numBytes, PropertyOrList props = {});
 ----
 
-_Constraints:_ [api]#khr::is_property_or_list_for_v<PropertyOrList,
+_Constraints:_ [code]#khr::is_property_or_list_for_v<PropertyOrList,
 physical_mem># is [code]#true#.
 
 _Preconditions:_ [code]#numBytes# is a multiple of the minimum device
@@ -282,14 +286,15 @@ _Effects:_ Constructs a [code]#physical_mem# object and allocates
 
 _Throws:_
 
-* An exception with error code [api]#errc::invalid# if [code]#syclDevice# is
+* An exception with error code [code]#errc::invalid# if [code]#syclDevice# is
   neither contained in [code]#syclContext# nor a descendant device of a device
   contained in [code]#syclContext#.
-* An exception with error code [api]#errc::feature_not_supported# if
+* An exception with error code [code]#errc::feature_not_supported# if
   [code]#syclDevice# does not have [api]#aspect::khr_virtual_mem#.
-* An exception with error code [api]#errc::memory_allocation# if the required
+* An exception with error code [code]#errc::memory_allocation# if the required
   physical memory cannot be allocated on [code]#syclDevice#.
-* An exception with error code [api]#errc::invalid# if [code]#numBytes# is zero.
+* An exception with error code [code]#errc::invalid# if [code]#numBytes# is
+  zero.
 
 If more than one condition applies, the implementation may throw any one of the
 exceptions specified for the applicable conditions.
@@ -302,7 +307,7 @@ physical_mem(const queue &syclQueue, std::size_t numBytes,
              PropertyOrList props = {});
 ----
 
-_Constraints:_ [api]#khr::is_property_or_list_for_v<PropertyOrList,
+_Constraints:_ [code]#khr::is_property_or_list_for_v<PropertyOrList,
 physical_mem># is [code]#true#.
 
 _Effects:_ Equivalent to constructing
@@ -321,8 +326,8 @@ void *map(std::uintptr_t ptr, std::size_t numBytes, address_access_mode mode,
 
 _Preconditions:_
 
-* [code]#offset# is less than or equal to [api]#physical_mem::size()#.
-* [code]#numBytes# is less than or equal to [api]#physical_mem::size()# minus
+* [code]#offset# is less than or equal to [api]#physical_mem::size#().
+* [code]#numBytes# is less than or equal to [api]#physical_mem::size#() minus
   [code]#offset#.
 * The virtual memory range is a subrange of a range previously reserved in the
   context returned by [api]#physical_mem::get_context#.
@@ -351,7 +356,7 @@ undefined behavior.
 An accessible pointer behaves like a pointer to device USM memory and can be
 used in any interface that accepts a device USM pointer.
 
-_Throws:_ An exception with error code [api]#errc::invalid# if [code]#numBytes#
+_Throws:_ An exception with error code [code]#errc::invalid# if [code]#numBytes#
 is zero.
 
 [[sec:khr-virtual-mem-physical-mem-accessors]]
