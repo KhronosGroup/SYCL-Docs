@@ -387,7 +387,7 @@ T(const T& rhs)
 a@
 [source]
 ----
-T(T&& rhs)
+T(T&& rhs) noexcept
 ----
    a@ Constructs a SYCL [code]#T# instance as a move of the RHS SYCL
       [code]#T# in accordance with the requirements set out above.
@@ -403,7 +403,7 @@ T& operator=(const T& rhs)
 a@
 [source]
 ----
-T& operator=(T&& rhs)
+T& operator=(T&& rhs) noexcept
 ----
    a@ Assigns this SYCL [code]#T# instance with a move of the RHS SYCL
       [code]#T# in accordance with the requirements set out above.
@@ -485,9 +485,9 @@ If these are specified they are in addition to those specified above unless
 stated otherwise.
 
 Each of the runtime classes mentioned above must provide a common interface of
-special member functions and member functions in order to fulfill the copy,
-move, destruction and equality requirements, following the <<rule-of-five>> and
-the <<rule-of-zero>>.
+special member functions in order to fulfill the copy, move, destruction
+requirements and hidden friend functions in order to fulfill the equality
+requirements.
 
 These common special member functions and hidden friend functions are described
 in <<table.specialmembers.common.byval>> and
@@ -502,7 +502,7 @@ include::{header_dir}/common-byval.h[lines=4..-1]
 .Common special member functions for by-value semantics
 [width="100%",options="header",separator="@",cols="2,1"]
 |====
-@ Special member function _(see <<rule-of-five>> and <<rule-of-zero>>)_ @ Description
+@ Special member function @ Description
 a@
 [source]
 ----
@@ -513,7 +513,7 @@ T(const T& rhs);
 a@
 [source]
 ----
-T(T&& rhs);
+T(T&& rhs) noexcept;
 ----
    a@ Move constructor.
 
@@ -527,7 +527,7 @@ T& operator=(const T& rhs);
 a@
 [source]
 ----
-T& operator=(T&& rhs);
+T& operator=(T&& rhs) noexcept;
 ----
    a@ Move assignment operator.
 
@@ -561,6 +561,7 @@ bool operator!=(const T& lhs, const T& rhs)
 
 |====
 
+[[sec:properties]]
 === Properties
 
 Each of the following <<sycl-runtime>> classes: [code]#accessor#,
@@ -1312,7 +1313,8 @@ The context's platform is the platform that contains this device.
 The context contains the selected device.
 The context may also contain other devices from the same platform.
 Whether this happens is implementation defined.
-The context has the asynchronous error handler [code]#asyncHandler#.
+The context has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 '''
 
@@ -1338,7 +1340,8 @@ explicit context(const device& dev, async_handler asyncHandler,
 _Effects:_ Constructs a [code]#context# object that contains the device
 [code]#dev#.
 The context's platform is the platform that contains [code]#dev#.
-The context has the asynchronous error handler [code]#asyncHandler#.
+The context has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 '''
 
@@ -1367,7 +1370,8 @@ explicit context(const platform& plt, async_handler asyncHandler,
 _Effects:_ Constructs a [code]#context# object that contains all of the devices
 in the platform [code]#plt#.
 The context's platform is [code]#plt#.
-The context has the asynchronous error handler [code]#asyncHandler#.
+The context has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 _Throws:_ An [code]#exception# with the [code]#errc::invalid# error code if the
 platform [code]#plt# contains no devices.
@@ -1407,7 +1411,8 @@ _Effects:_ Constructs a [code]#context# object that contains all of the devices
 in [code]#deviceList#.
 The context's platform is the platform that contains the devices in
 [code]#deviceList#.
-The context has the asynchronous error handler [code]#asyncHandler#.
+The context has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 _Throws:_ An [code]#exception# with the [code]#errc::invalid# error code if
 [code]#deviceList# is empty.
@@ -4018,7 +4023,8 @@ _Effects:_ Constructs a [code]#queue# object using the device selected by
 The queue's platform is the platform that contains this device.
 The queue's context is this platform's default context as described in
 <<sec:platform-class>>.
-The queue has the asynchronous error handler [code]#asyncHandler#.
+The queue has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 '''
 
@@ -4062,7 +4068,8 @@ using the device it selects.
 The queue's platform is the platform that contains this device.
 The queue's context is this platform's default context as described in
 <<sec:platform-class>>.
-The queue has the asynchronous error handler [code]#asyncHandler#.
+The queue has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 '''
 
@@ -4092,7 +4099,8 @@ _Effects:_ Constructs a [code]#queue# object using the device
 The queue's platform is the platform that contains this device.
 The queue's context is this platform's default context as described in
 <<sec:platform-class>>.
-The queue has the asynchronous error handler [code]#asyncHandler#.
+The queue has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 '''
 
@@ -4138,7 +4146,8 @@ described in <<sec:device-selector>>, and a [code]#queue# object is constructed
 using the device it selects.
 The queue's platform is the platform that contains this device.
 The queue's context is [code]#syclContext#.
-The queue has the asynchronous error handler [code]#asyncHandler#.
+The queue has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 _Throws:_ An [code]#exception# with the [code]#errc::invalid# error code if
 [code]#syclContext# does not contain the device selected by
@@ -4176,7 +4185,8 @@ _Effects:_ Constructs a [code]#queue# object using the device
 [code]#syclDevice#.
 The queue's platform is the platform that contains this device.
 The queue's context is [code]#syclContext#.
-The queue has the asynchronous error handler [code]#asyncHandler#.
+The queue has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 _Throws:_ An [code]#exception# with the [code]#errc::invalid# error code unless
 [code]#syclDevice# is contained by [code]#syclContext# or is a
@@ -4223,7 +4233,7 @@ _Returns:_ The device that is associated with this queue.
 bool is_in_order() const
 ----
 
-_Returns:_ The same value as [code]#has_property<property::queue::in_order>()#.
+_Returns:_ [code]#true# only if this queue was constructed as an in-order queue.
 
 '''
 
@@ -11249,51 +11259,27 @@ A SYCL application can use the [code]#device::has()# function to determine the
 level of USM support for a device.
 See <<sec:device-aspects>> for more details.
 
-The characteristics of USM allocations are summarized in
-<<table.USM.allocation.characteristics>>.
+An allocation must be accessible in the location where it is used.
+USM host and USM shared allocations are accessible on the host and by any host
+task.
+USM allocations are accessible on devices according to the following rules.
+Each USM allocation is associated with a context, call it _C1_.
+Each USM device allocation or USM shared allocation is also associated with a
+device, call it _D1_.
 
-[[table.USM.allocation.characteristics]]
-.Characteristics of the different kinds of USM allocation
-[width="100%",options="header",cols="16%,16%,16%,16%,16%,16%"]
-|====
-| Allocation Type | Initial Location | Accessible By | | Migratable To |
-.3+| [code]#device# .3+| [code]#device# | [code]#host#      | No            | [code]#host#          | No
-|                                         [code]#device#    | Yes           | [code]#device#        | N/A
-|                                 Another [code]#device#    | Optional (P2P)| Another [code]#device#| No
+ * A USM host allocation is accessible from a kernel or explicit memory
+ operation submitted to a device _D2_ in a context _C2_ if _C1_ and _C2_ compare
+ equal and _D2_ has [code]#aspect::usm_host_allocations#.
+ * A USM device allocation is accessible from a kernel or explicit memory
+ operation submitted to a device _D2_ in a context _C2_ if _C1_ and _C2_ compare
+ equal and if _D1_ and _D2_ compare equal.
+ * A USM shared allocation is accessible from a kernel or explicit memory
+ operation submitted to a device _D2_ in a context _C2_ if _C1_ and _C2_ compare
+ equal and if one of the following is true:
+ ** _D1_ and _D2_ compare equal, or
+ ** _D1_ and _D2_ both have [code]#aspect::usm_atomic_shared_allocations#.
 
-.2+| [code]#host#    .2+| [code]#host#  | [code]#host#      | Yes           | [code]#host#          | N/A
-|                                     Any [code]#device#    | Yes           | [code]#device#        | No
-
-.3+| [code]#shared#  .3+| Unspecified   | [code]#host#      | Yes           | [code]#host#          | Yes
-|                                         [code]#device#    | Yes           | [code]#device#        | Yes
-|                                 Another [code]#device#    | Optional  | Another [code]#device#| Optional
-|====
-
-Each USM allocation has an associated SYCL <<context>>, and any access to that
-memory must use the same context.
-Specifically, any <<sycl-kernel-function>> that dereferences a pointer to a USM
-allocation must be submitted to a <<queue>> that was constructed with the same
-context that was used to allocate that memory.
-The explicit memory operation <<command, commands>> that take USM pointers have
-a similar restriction.
-(See <<subsec:explicitmemory>> for details.)
 Violations of these requirements result in undefined behavior.
-
-[NOTE]
-====
-There are no similar restrictions for dereferencing a USM pointer in a
-<<host-task>>.
-This is legal regardless of which <<queue>> the host task was submitted to so
-long as the USM pointer is accessible on the host.
-====
-
-Each type of USM allocation has different rules for where that memory is
-accessible.
-Attempting to dereference a USM pointer on the host or on a device in violation
-of these rules results in undefined behavior.
-Passing a USM pointer to one of the explicit memory functions where the pointer
-is not accessible to the device generally results in undefined behavior.
-See <<subsec:explicitmemory>> for the exact rules.
 
 Device allocations are used for explicitly managing device memory.
 Programmers directly allocate device memory and explicitly copy data between
@@ -11433,6 +11419,7 @@ a@ Pointer is suitably aligned for an object of type [code]#T# or it is aligned
    to the specified [code]#alignment#, whichever is greater.
 |====
 
+[[sec:usm-allocator-interface]]
 ==== {cpp} allocator interface
 
 SYCL defines an allocator class named [code]#usm_allocator# that satisfies the
@@ -11547,6 +11534,7 @@ a@ Simplified constructor form where [code]#syclQueue# provides the
 
 |====
 
+[[sec:usm-device-allocation]]
 ==== Device allocation functions
 
 The functions in <<table.usm.device.allocs>> allocate device USM.
@@ -11630,9 +11618,13 @@ void* sycl::aligned_alloc_device(std::size_t alignment, std::size_t numBytes,
                                  const context& syclContext,
                                  const property_list& propList = {})
 ----
-a@ Returns a pointer to the newly allocated memory, which is allocated on
-[code]#syclDevice#.  The allocation is specified in bytes and aligned according
-to [code]#alignment#.  Throws a synchronous [code]#exception# with the
+a@ Returns a pointer to the newly allocated memory if the alignment is
+supported by the implementation.
+The allocation is specified in bytes and aligned according to
+[code]#alignment#.
+Returns [code]#nullptr# if the alignment is not supported by the
+implementation.
+Throws a synchronous [code]#exception# with the
 [code]#errc::feature_not_supported# error code if the [code]#syclDevice# does
 not have [code]#aspect::usm_device_allocations#.  The [code]#syclDevice# must
 either be contained by [code]#syclContext# or it must be a
@@ -11649,9 +11641,13 @@ T* sycl::aligned_alloc_device(std::size_t alignment, std::size_t count,
                               const context& syclContext,
                               const property_list& propList = {})
 ----
-a@ Returns a pointer to the newly allocated memory, which is allocated on
-[code]#syclDevice#.  The allocation is specified in number of elements of type
-[code]#T# and aligned according to [code]#alignment#.  Throws a synchronous
+a@ Returns a pointer to the newly allocated memory if the alignment is
+supported by the implementation.
+The allocation is specified in number of elements of type [code]#T# and
+aligned according to [code]#alignment#.
+Returns [code]#nullptr# if the alignment is not supported by the
+implementation.
+Throws a synchronous
 [code]#exception# with the [code]#errc::feature_not_supported# error code if
 the [code]#syclDevice# does not have [code]#aspect::usm_device_allocations#.
 The [code]#syclDevice# must either be contained by [code]#syclContext# or it
@@ -11682,6 +11678,7 @@ a@ Simplified form where [code]#syclQueue# provides the [code]#device# and
 
 |====
 
+[[sec:usm-host-allocation]]
 ==== Host allocation functions
 
 The functions in <<table.usm.host.allocs>> allocate host USM.
@@ -11751,11 +11748,15 @@ void* sycl::aligned_alloc_host(std::size_t alignment, std::size_t numBytes,
                                const context& syclContext,
                                const property_list& propList = {})
 ----
-a@ Returns a pointer to the newly allocated memory.  This allocation is
-specified in bytes and aligned according to [code]#alignment#.  Throws a
-synchronous [code]#exception# with the [code]#errc::feature_not_supported#
-error code if no device in [code]#syclContext# has
-[code]#aspect::usm_host_allocations#.
+a@ Returns a pointer to the newly allocated memory if the alignment is
+supported by the implementation.
+This allocation is specified in bytes and aligned according to
+[code]#alignment#.
+Returns [code]#nullptr# if the alignment is not supported by the
+implementation.
+Throws a synchronous [code]#exception# with the
+[code]#errc::feature_not_supported# error code if no device in
+[code]#syclContext# has [code]#aspect::usm_host_allocations#.
 
 a@
 [source]
@@ -11765,10 +11766,14 @@ T* sycl::aligned_alloc_host(std::size_t alignment, std::size_t count,
                             const context& syclContext,
                             const property_list& propList = {})
 ----
-a@ Returns a pointer to the newly allocated memory.  This allocation is
-specified in elements of type [code]#T# and aligned according to
-[code]#alignment#.  Throws a synchronous [code]#exception# with the
-[code]#errc::feature_not_supported# error code if no device in
+a@ Returns a pointer to the newly allocated memory if the alignment is
+supported by the implementation.
+This allocation is specified in elements of type [code]#T# and aligned
+according to [code]#alignment#.
+Returns [code]#nullptr# if the alignment is not supported by the
+implementation.
+Throws a synchronous [code]#exception#
+with the [code]#errc::feature_not_supported# error code if no device in
 [code]#syclContext# has [code]#aspect::usm_host_allocations#.
 
 a@
@@ -11792,6 +11797,7 @@ a@ Simplified form where [code]#syclQueue# provides the [code]#context#.
 
 |====
 
+[[sec:usm-shared-allocation]]
 ==== Shared allocation functions
 
 The functions in <<table.usm.shared.allocs>> allocate shared USM.
@@ -11875,9 +11881,13 @@ void* sycl::aligned_alloc_shared(std::size_t alignment, std::size_t numBytes,
                                  const context& syclContext,
                                  const property_list& propList = {})
 ----
-a@ Returns a pointer to the newly allocated memory, which is associated with
-[code]#syclDevice#.  This allocation is specified in bytes and aligned
-according to [code]#alignment#.  Throws a synchronous [code]#exception# with
+a@ Returns a pointer to the newly allocated memory if the alignment is
+supported by the implementation.
+This allocation is specified in bytes and aligned according to
+[code]#alignment#.
+Returns [code]#nullptr# if the alignment is not supported by the
+implementation.
+Throws a synchronous [code]#exception# with
 the [code]#errc::feature_not_supported# error code if the [code]#syclDevice#
 does not have [code]#aspect::usm_shared_allocations#.  The [code]#syclDevice#
 must either be contained by [code]#syclContext# or it must be a
@@ -11894,9 +11904,13 @@ T* sycl::aligned_alloc_shared(std::size_t alignment, std::size_t count,
                               const context& syclContext,
                               const property_list& propList = {})
 ----
-a@ Returns a pointer to the newly allocated memory, which is associated with
-[code]#syclDevice#.  This allocation is specified in number of elements of
-type [code]#T# and aligned aligned according to [code]#alignment#.  Throws a
+a@ Returns a pointer to the newly allocated memory if the alignment is
+supported by the implementation.
+This allocation is specified in number of elements of type [code]#T# and
+aligned aligned according to [code]#alignment#.
+Returns [code]#nullptr# if the alignment is not supported by the
+implementation.
+Throws a
 synchronous [code]#exception# with the [code]#errc::feature_not_supported#
 error code if the [code]#syclDevice# does not have
 [code]#aspect::usm_shared_allocations#.  The [code]#syclDevice# must either be
@@ -11927,6 +11941,7 @@ a@ Simplified form where [code]#syclQueue# provides the [code]#device# and
 
 |====
 
+[[sec:usm-parameterized-allocation]]
 ==== Parameterized allocation functions
 
 The functions in <<table.usm.param.allocs>> take a [code]#kind# parameter that
@@ -12017,8 +12032,12 @@ void* sycl::aligned_alloc(std::size_t alignment, std::size_t numBytes,
                           const device& syclDevice, const context& syclContext,
                           usm::alloc kind, const property_list& propList = {})
 ----
-a@ Returns a pointer to the newly allocated memory of type [code]#kind#.  This
-allocation is specified in bytes and is aligned according to [code]#alignment#.
+a@ Returns a pointer to the newly allocated memory of type [code]#kind# if the
+alignment is supported by the implementation.
+This allocation is specified in bytes and is aligned according to
+[code]#alignment#.
+Returns [code]#nullptr# if the alignment is not supported by the
+implementation.
 The [code]#syclDevice# parameter is ignored if [code]#kind# is
 [code]#usm::alloc::host#.  If [code]#kind# is not [code]#usm::alloc::host#,
 [code]#syclDevice# must either be contained by [code]#syclContext# or it must
@@ -12034,9 +12053,13 @@ T* sycl::aligned_alloc(std::size_t alignment, std::size_t count, const device& s
                        const context& syclContext, usm::alloc kind,
                        const property_list& propList = {})
 ----
-a@ Returns a pointer to the newly allocated memory of type [code]#kind#.  This
-allocation is specified in number of elements of type [code]#T# and is aligned
-according to [code]#alignment#.  The [code]#syclDevice# parameter is ignored if
+a@ Returns a pointer to the newly allocated memory of type [code]#kind# if the
+alignment is supported by the implementation.
+This allocation is specified in number of elements of type [code]#T# and is
+aligned according to [code]#alignment#.
+Returns [code]#nullptr# if the alignment is not supported by the
+implementation.
+The [code]#syclDevice# parameter is ignored if
 [code]#kind# is [code]#usm::alloc::host#.  If [code]#kind# is not
 [code]#usm::alloc::host#, [code]#syclDevice# must either be contained by
 [code]#syclContext# or it must be a <<descendent-device>> of some device that
@@ -12524,6 +12547,15 @@ listed in <<sec:byval-semantics>> in <<table.specialmembers.common.byval>> and
 [width="100%",options="header",separator="@",cols="65%,35%"]
 |====
 @ Constructor @ Description
+a@
+[source]
+----
+nd_range() noexcept;
+----
+   a@ Construct an [code]#nd_range# whose global range, local range and
+      offset are each default constructed, which means that each of their
+      components has the value [code]#0#.
+
 a@
 [source]
 ----
@@ -13716,9 +13748,8 @@ representing the work-item computation.
 
 Note that the logical range does not need to be uniform
 across all work-groups in a kernel.  For example the logical range may depend on
-a work-group varying query (e.g. [code]#group::get_linear_id)#,
-such that different work-groups in the same kernel invocation execute
-different logical range sizes.
+a work-group varying query such that different work-groups in the same kernel
+invocation execute different logical range sizes.
 
 This member function can only be invoked within a
 [code]#parallel_for_work_group# context.
@@ -14222,7 +14253,7 @@ This is expected to change in a future version of the SYCL specification, but
 depends on the introduction of a multi-dimensional [code]#span#.
 ====
 
-[[reduction-interface]]
+[[sec:reduction-interface]]
 ==== [code]#reduction# interface
 
 The [code]#reduction# interface is used to attach <<reduction>> semantics to a
@@ -14730,6 +14761,12 @@ by each event in [code]#depEvents# must complete before executing this
 Each function takes an optional kernel name template parameter.
 The user may optionally provide a <<kernel-name>>, otherwise an
 implementation-defined name will be generated for the kernel.
+
+When a <<sycl-kernel-function>> is passed as a lambda expression or a named
+function object, the <<sycl-runtime>> may copy that object.
+The number of copies is unspecified.
+The <<sycl-runtime>> does not access the object after the kernel invocation
+function returns.
 
 All the functions for invoking kernels are member functions of the command group
 [code]#handler# class (<<sec:handlerClass>>), which is used to encapsulate all
@@ -16120,6 +16157,9 @@ include::{header_dir}/hostTask/classHandler/hostTask.h[lines=4..-1]
 
   . _Effects:_ Enqueues an implementation-defined command to the
     <<sycl-runtime>> to invoke [code]#hostTaskCallable# exactly once.
+    The <<sycl-runtime>> stores its own copy of [code]#hostTaskCallable#, which
+    is move-constructed if [code]#hostTaskCallable# is an rvalue, and invokes
+    that copy.
     The scheduling of the invocation of [code]#hostTaskCallable# in relation to
     other <<command,commands>> enqueued to the <<sycl-runtime>> must be in
     accordance with the dependency model described in
@@ -21760,6 +21800,7 @@ The SYCL [code]#stream# class provides the common reference semantics (see
 <<sec:reference-semantics>>).
 
 
+[[sec:stream-class-interface]]
 === Stream class interface
 
 The constructors and member functions of the SYCL [code]#stream# class are
