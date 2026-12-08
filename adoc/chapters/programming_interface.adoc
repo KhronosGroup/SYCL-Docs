@@ -485,9 +485,9 @@ If these are specified they are in addition to those specified above unless
 stated otherwise.
 
 Each of the runtime classes mentioned above must provide a common interface of
-special member functions and member functions in order to fulfill the copy,
-move, destruction and equality requirements, following the <<rule-of-five>> and
-the <<rule-of-zero>>.
+special member functions in order to fulfill the copy, move, destruction
+requirements and hidden friend functions in order to fulfill the equality
+requirements.
 
 These common special member functions and hidden friend functions are described
 in <<table.specialmembers.common.byval>> and
@@ -502,7 +502,7 @@ include::{header_dir}/common-byval.h[lines=4..-1]
 .Common special member functions for by-value semantics
 [width="100%",options="header",separator="@",cols="2,1"]
 |====
-@ Special member function _(see <<rule-of-five>> and <<rule-of-zero>>)_ @ Description
+@ Special member function @ Description
 a@
 [source]
 ----
@@ -561,6 +561,7 @@ bool operator!=(const T& lhs, const T& rhs)
 
 |====
 
+[[sec:properties]]
 === Properties
 
 Each of the following <<sycl-runtime>> classes: [code]#accessor#,
@@ -1312,7 +1313,8 @@ The context's platform is the platform that contains this device.
 The context contains the selected device.
 The context may also contain other devices from the same platform.
 Whether this happens is implementation defined.
-The context has the asynchronous error handler [code]#asyncHandler#.
+The context has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 '''
 
@@ -1338,7 +1340,8 @@ explicit context(const device& dev, async_handler asyncHandler,
 _Effects:_ Constructs a [code]#context# object that contains the device
 [code]#dev#.
 The context's platform is the platform that contains [code]#dev#.
-The context has the asynchronous error handler [code]#asyncHandler#.
+The context has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 '''
 
@@ -1367,7 +1370,8 @@ explicit context(const platform& plt, async_handler asyncHandler,
 _Effects:_ Constructs a [code]#context# object that contains all of the devices
 in the platform [code]#plt#.
 The context's platform is [code]#plt#.
-The context has the asynchronous error handler [code]#asyncHandler#.
+The context has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 _Throws:_ An [code]#exception# with the [code]#errc::invalid# error code if the
 platform [code]#plt# contains no devices.
@@ -1407,7 +1411,8 @@ _Effects:_ Constructs a [code]#context# object that contains all of the devices
 in [code]#deviceList#.
 The context's platform is the platform that contains the devices in
 [code]#deviceList#.
-The context has the asynchronous error handler [code]#asyncHandler#.
+The context has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 _Throws:_ An [code]#exception# with the [code]#errc::invalid# error code if
 [code]#deviceList# is empty.
@@ -4018,7 +4023,8 @@ _Effects:_ Constructs a [code]#queue# object using the device selected by
 The queue's platform is the platform that contains this device.
 The queue's context is this platform's default context as described in
 <<sec:platform-class>>.
-The queue has the asynchronous error handler [code]#asyncHandler#.
+The queue has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 '''
 
@@ -4062,7 +4068,8 @@ using the device it selects.
 The queue's platform is the platform that contains this device.
 The queue's context is this platform's default context as described in
 <<sec:platform-class>>.
-The queue has the asynchronous error handler [code]#asyncHandler#.
+The queue has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 '''
 
@@ -4092,7 +4099,8 @@ _Effects:_ Constructs a [code]#queue# object using the device
 The queue's platform is the platform that contains this device.
 The queue's context is this platform's default context as described in
 <<sec:platform-class>>.
-The queue has the asynchronous error handler [code]#asyncHandler#.
+The queue has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 '''
 
@@ -4138,7 +4146,8 @@ described in <<sec:device-selector>>, and a [code]#queue# object is constructed
 using the device it selects.
 The queue's platform is the platform that contains this device.
 The queue's context is [code]#syclContext#.
-The queue has the asynchronous error handler [code]#asyncHandler#.
+The queue has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 _Throws:_ An [code]#exception# with the [code]#errc::invalid# error code if
 [code]#syclContext# does not contain the device selected by
@@ -4176,7 +4185,8 @@ _Effects:_ Constructs a [code]#queue# object using the device
 [code]#syclDevice#.
 The queue's platform is the platform that contains this device.
 The queue's context is [code]#syclContext#.
-The queue has the asynchronous error handler [code]#asyncHandler#.
+The queue has its own copy of the asynchronous error handler
+[code]#asyncHandler#.
 
 _Throws:_ An [code]#exception# with the [code]#errc::invalid# error code unless
 [code]#syclDevice# is contained by [code]#syclContext# or is a
@@ -4223,7 +4233,7 @@ _Returns:_ The device that is associated with this queue.
 bool is_in_order() const
 ----
 
-_Returns:_ The same value as [code]#has_property<property::queue::in_order>()#.
+_Returns:_ [code]#true# only if this queue was constructed as an in-order queue.
 
 '''
 
@@ -11409,6 +11419,7 @@ a@ Pointer is suitably aligned for an object of type [code]#T# or it is aligned
    to the specified [code]#alignment#, whichever is greater.
 |====
 
+[[sec:usm-allocator-interface]]
 ==== {cpp} allocator interface
 
 SYCL defines an allocator class named [code]#usm_allocator# that satisfies the
@@ -11523,6 +11534,7 @@ a@ Simplified constructor form where [code]#syclQueue# provides the
 
 |====
 
+[[sec:usm-device-allocation]]
 ==== Device allocation functions
 
 The functions in <<table.usm.device.allocs>> allocate device USM.
@@ -11666,6 +11678,7 @@ a@ Simplified form where [code]#syclQueue# provides the [code]#device# and
 
 |====
 
+[[sec:usm-host-allocation]]
 ==== Host allocation functions
 
 The functions in <<table.usm.host.allocs>> allocate host USM.
@@ -11784,6 +11797,7 @@ a@ Simplified form where [code]#syclQueue# provides the [code]#context#.
 
 |====
 
+[[sec:usm-shared-allocation]]
 ==== Shared allocation functions
 
 The functions in <<table.usm.shared.allocs>> allocate shared USM.
@@ -11927,6 +11941,7 @@ a@ Simplified form where [code]#syclQueue# provides the [code]#device# and
 
 |====
 
+[[sec:usm-parameterized-allocation]]
 ==== Parameterized allocation functions
 
 The functions in <<table.usm.param.allocs>> take a [code]#kind# parameter that
@@ -12513,7 +12528,7 @@ include::{header_dir}/ndRange.h[lines=4..-1]
 [code]#nd_range<int _Dimensions_># defines the iteration domain of both the
 work-groups and the overall dispatch.
 To define this the [code]#nd_range# comprises two ranges: the whole range over
-which the kernel is to be executed, and the range of each work group.
+which the kernel is to be executed, and the range of each work-group.
 
 The SYCL [code]#nd_range# class template provides the common by-value semantics
 (see <<sec:byval-semantics>>).
@@ -14238,7 +14253,7 @@ This is expected to change in a future version of the SYCL specification, but
 depends on the introduction of a multi-dimensional [code]#span#.
 ====
 
-[[reduction-interface]]
+[[sec:reduction-interface]]
 ==== [code]#reduction# interface
 
 The [code]#reduction# interface is used to attach <<reduction>> semantics to a
@@ -14746,6 +14761,12 @@ by each event in [code]#depEvents# must complete before executing this
 Each function takes an optional kernel name template parameter.
 The user may optionally provide a <<kernel-name>>, otherwise an
 implementation-defined name will be generated for the kernel.
+
+When a <<sycl-kernel-function>> is passed as a lambda expression or a named
+function object, the <<sycl-runtime>> may copy that object.
+The number of copies is unspecified.
+The <<sycl-runtime>> does not access the object after the kernel invocation
+function returns.
 
 All the functions for invoking kernels are member functions of the command group
 [code]#handler# class (<<sec:handlerClass>>), which is used to encapsulate all
@@ -16136,6 +16157,9 @@ include::{header_dir}/hostTask/classHandler/hostTask.h[lines=4..-1]
 
   . _Effects:_ Enqueues an implementation-defined command to the
     <<sycl-runtime>> to invoke [code]#hostTaskCallable# exactly once.
+    The <<sycl-runtime>> stores its own copy of [code]#hostTaskCallable#, which
+    is move-constructed if [code]#hostTaskCallable# is an rvalue, and invokes
+    that copy.
     The scheduling of the invocation of [code]#hostTaskCallable# in relation to
     other <<command,commands>> enqueued to the <<sycl-runtime>> must be in
     accordance with the dependency model described in
@@ -21776,6 +21800,7 @@ The SYCL [code]#stream# class provides the common reference semantics (see
 <<sec:reference-semantics>>).
 
 
+[[sec:stream-class-interface]]
 === Stream class interface
 
 The constructors and member functions of the SYCL [code]#stream# class are
