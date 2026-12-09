@@ -11439,12 +11439,6 @@ Memory allocated by this allocator is suitably aligned for objects of its
 underlying [code]#value_type# or at the alignment specified by
 [code]#Alignment#, whichever is greater.
 
-Two [code]#usm_allocator# objects compare equal if and only if they have the
-same USM kind, the same context and the same device.
-Storage allocated by either of two allocators that compare equal can be
-deallocated via the other, as required by the {cpp} named requirement
-[code]#Allocator#.
-
 A synopsis of the [code]#usm_allocator# class is provided below.
 The constructors are listed in <<table.constructors.usm-allocator>>.
 The [code]#has_property# and [code]#get_property# member functions are described
@@ -11491,8 +11485,8 @@ public:
 
   /// Equality Comparison
   ///
-  /// Allocators compare equal if and only if they have the same USM kind,
-  /// context, and device, regardless of their alignment
+  /// Returns true only if storage allocated from each can be deallocated via
+  /// the other
   template <class U, usm::alloc AllocKindU, std::size_t AlignmentU>
   friend bool operator==(const usm_allocator<T, AllocKind, Alignment>&,
                          const usm_allocator<U, AllocKindU, AlignmentU>&);
