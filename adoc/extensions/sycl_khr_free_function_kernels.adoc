@@ -4,7 +4,7 @@
 This extension introduces _free function kernels_.
 A free function kernel is an ordinary C++ function, defined at namespace scope,
 that is decorated with the [code]#SYCL_KHR_KERNEL# macro so that it becomes a
-device kernel entry point.
+kernel.
 Its kernel arguments are the function's parameters, rather than the captures of
 a lambda or the members of a function object, which gives them a defined order.
 Because it is a named function, the kernel is identified by the function itself,
@@ -63,6 +63,35 @@ void scale(float factor, float *data) {
 }
 ----
 
+A free function kernel obtains the position of the current work-item in one of
+two ways:
+
+* Its first parameter has type [code]#nd_item<Dims>#.
+  When the kernel is launched with [code]#launch_grouped#, the implementation
+  passes the [code]#nd_item# of the current work-item to this parameter, and the
+  application does not pass an argument for it.
+
+* It has no such parameter, and it uses the queries provided by
+  <<sec:khr-work-item-queries,sycl_khr_work_item_queries>>, such as
+  [code]#sycl::khr::this_nd_item#, if the implementation also implements that
+  extension.
+  See that extension for the preconditions of those queries.
+
+The parameters of the function, other than an [code]#nd_item# first parameter,
+are its _kernel parameters_.
+The application passes an argument for each kernel parameter when it launches
+the kernel.
+
+For example, the kernel below receives its position through its first parameter:
+
+[source]
+----
+SYCL_KHR_KERNEL()
+void scale(sycl::nd_item<1> it, float factor, float *data) {
+  data[it.get_global_linear_id()] *= factor;
+}
+----
+
 A free function kernel must obey all of the following rules.
 A program that violates any of them is ill formed unless stated otherwise.
 
@@ -75,13 +104,8 @@ A program that violates any of them is ill formed unless stated otherwise.
 * The function must not accept a variadic argument list.
 
 * The function must not be declared [code]#SYCL_EXTERNAL#.
-  A free function kernel is a kernel entry point, not a device function that is
-  called from device code, so the cross-translation-unit device linkage that
-  [code]#SYCL_EXTERNAL# provides does not apply to it.
 
-* Each of the function's parameters must have a type that is
-  <<device-copyable>>; an application can query this with the core
-  [code]#sycl::is_device_copyable_v<T># type trait.
+* Each kernel parameter must have a type that is <<device-copyable>>.
 
 * The decoration must appear on the first declaration of the function in the
   translation unit.
@@ -93,23 +117,15 @@ A program that violates any of them is ill formed unless stated otherwise.
 
 {note}Some SYCL types that are legal parameters for an ordinary SYCL kernel are
 not legal parameters for a free function kernel, because a free function kernel
-requires each parameter to be device-copyable (see the rule above).
+requires each kernel parameter to be device-copyable (see the rule above).
 For example, [code]#accessor#, [code]#local_accessor#, image accessors,
 [code]#stream#, and [code]#reducer# are legal kernel parameters under
 <<sec:kernel.parameter.passing>> but may not be device-copyable, in which case
 they cannot be used as free function kernel parameters.{endnote}
 
-A function decorated with the [code]#SYCL_KHR_KERNEL# macro is a kernel entry
-point.
+A function decorated with the [code]#SYCL_KHR_KERNEL# macro is a kernel.
 Calling the function as an ordinary function, in either host or device code,
 results in undefined behavior.
-
-{note}A free function kernel obtains its work-item position through the queries
-provided by <<sec:khr-work-item-queries,sycl_khr_work_item_queries>>, such as
-[code]#sycl::khr::this_nd_item#.
-The preconditions of those queries require the query's dimensionality to match
-the dimensionality with which the kernel is launched.
-See that extension for details.{endnote}
 
 The function itself identifies the kernel: the launch APIs described below are
 parameterized on it through a non-type template parameter [code]#Func# (for
@@ -209,8 +225,8 @@ Args...># is [code]#true# and [code]#Func# is decorated with the
 
 _Effects:_ Enqueues the free function kernel [code]#Func# to the queue [code]#q#
 (or to the command group of the handler [code]#h#) as a single task.
-Each value in the [code]#args# pack is passed to the corresponding parameter of
-[code]#Func#.
+Each value in the [code]#args# pack is passed to the corresponding kernel
+parameter of [code]#Func#.
 
 [[sec:khr-free-function-kernels-launch-launch_grouped]]
 === launch_grouped
@@ -233,16 +249,23 @@ void launch_grouped(handler &h, range<Dims> global, range<Dims> local,
 } // namespace sycl::khr
 ----
 
-_Constraints:_ Available only if [code]#std::is_invocable_v<decltype(Func),
-Args...># is [code]#true# and [code]#Func# is decorated with the
-[code]#SYCL_KHR_KERNEL# macro.
+_Constraints:_ Available only if [code]#Func# is decorated with the
+[code]#SYCL_KHR_KERNEL# macro, and:
+
+* if the first parameter of [code]#Func# has type [code]#nd_item<D># for some
+  [code]#D#, [code]#std::is_invocable_v<decltype(Func), nd_item<Dims>, Args...>#
+  is [code]#true#;
+* otherwise, [code]#std::is_invocable_v<decltype(Func), Args...># is
+  [code]#true#.
 
 _Effects:_ Enqueues the free function kernel [code]#Func# to the queue [code]#q#
 (or to the command group of the handler [code]#h#) as an ND-range kernel, over
 the iteration space defined by the global range [code]#global# with work-group
 (local) size [code]#local#.
-Each value in the [code]#args# pack is passed to the corresponding parameter of
-[code]#Func#.
+If [code]#Func# has an [code]#nd_item# first parameter, each work-item receives
+its [code]#nd_item# in that parameter.
+Each value in the [code]#args# pack is passed to the corresponding kernel
+parameter of [code]#Func#.
 
 For example:
 
@@ -315,10 +338,9 @@ A free function kernel can only be launched with [code]#launch_task# or
 The example below defines a free function kernel at namespace scope, decorates
 it with [code]#SYCL_KHR_KERNEL#, and launches it with
 [code]#sycl::khr::launch_grouped#.
-The kernel obtains its work-item position with the
-<<sec:khr-work-item-queries,sycl_khr_work_item_queries>> query
-[code]#sycl::khr::this_nd_item#, rather than receiving an [code]#nd_item#
+The kernel receives its work-item position through its [code]#nd_item# first
 parameter.
+The launch does not pass an argument for that parameter.
 
 [source,,linenums]
 ----
@@ -330,8 +352,8 @@ constexpr size_t WGSIZE = 32;
 
 // A free function kernel: an ordinary function, decorated with the macro.
 SYCL_KHR_KERNEL()
-void scale(float factor, float *data) {
-  size_t i = sycl::khr::this_nd_item<1>().get_global_linear_id();
+void scale(sycl::nd_item<1> it, float factor, float *data) {
+  size_t i = it.get_global_linear_id();
   data[i] *= factor;
 }
 
@@ -412,6 +434,28 @@ int main() {
   sycl::free(iptr, q);
   return 0;
 }
+----
+
+[[sec:khr-free-function-kernels-example-work-item-queries]]
+=== Using sycl_khr_work_item_queries
+
+If the implementation also implements the
+<<sec:khr-work-item-queries,sycl_khr_work_item_queries>> extension, the kernel
+can instead obtain its work-item position with the query
+[code]#sycl::khr::this_nd_item#, and need not have an [code]#nd_item# parameter.
+The launch is unchanged:
+
+[source,,linenums]
+----
+SYCL_KHR_KERNEL()
+void scale(float factor, float *data) {
+  size_t i = sycl::khr::this_nd_item<1>().get_global_linear_id();
+  data[i] *= factor;
+}
+
+// ...
+sycl::khr::launch_grouped(q, sycl::range<1>{N}, sycl::range<1>{WGSIZE},
+                          sycl::khr::kernel_function<scale>, 2.0f, data);
 ----
 
 [[sec:khr-free-function-kernels-launch-by-name]]
