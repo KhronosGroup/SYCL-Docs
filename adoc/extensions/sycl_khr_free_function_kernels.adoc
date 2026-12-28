@@ -90,8 +90,8 @@ not legal parameters for a free function kernel, because a free function kernel
 requires each parameter to be device-copyable (see the rule above).
 For example, [code]#accessor#, [code]#local_accessor#, image accessors,
 [code]#stream#, and [code]#reducer# are legal kernel parameters under
-<<sec:kernel.parameter.passing>> but are not device-copyable and so cannot be
-used as free function kernel parameters.{endnote}
+<<sec:kernel.parameter.passing>> but may not be device-copyable, in which case
+they cannot be used as free function kernel parameters.{endnote}
 
 A function decorated with the [code]#SYCL_KHR_KERNEL# macro is a kernel entry
 point.
@@ -258,6 +258,14 @@ sycl::kernel k = bundle.get_kernel(id);
 size_t wgsize =
     k.get_info<sycl::info::kernel_device_specific::work_group_size>(dev);
 ----
+
+{note}A [code]#kernel# object obtained for a free function kernel can be used to
+query information about the kernel, but it cannot be used to invoke the kernel.
+In particular, it cannot be passed to the [code]#handler::single_task# or
+[code]#handler::parallel_for# overloads that take a [code]#kernel# object.
+A free function kernel can only be launched with [code]#launch_task# or
+[code]#launch_grouped#, as described in
+<<sec:khr-free-function-kernels-launch>>.{endnote}
 
 [[sec:khr-free-function-kernels-example]]
 == Example
