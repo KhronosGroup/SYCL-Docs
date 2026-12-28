@@ -13,7 +13,12 @@ so it can be launched by reference to the function rather than only as a lambda.
 [[sec:khr-free-function-kernels-dependencies]]
 == Dependencies
 
-This extension has no dependencies on other extensions.
+This extension has no required dependencies on other extensions.
+
+If the implementation also implements the
+<<sec:khr-kernel-properties,sycl_khr_kernel_properties>> extension, then the
+[code]#SYCL_KHR_KERNEL# macro can also be given kernel properties, as described
+in <<sec:khr-free-function-kernels-properties>>.
 
 [[sec:khr-free-function-kernels-feature-test]]
 == Feature test macro
@@ -37,12 +42,13 @@ below.
 A free function kernel is an ordinary C++ function whose declaration is
 decorated with the [code]#SYCL_KHR_KERNEL# macro.
 
-The macro takes no arguments, though a future extension may define more.
+The macro can optionally take kernel properties as arguments, as described in
+<<sec:khr-free-function-kernels-properties>>.
 
 [source,role=synopsis,id=api:khr-free-function-kernels-macro]
 ----
 // Decorate a function declaration to define a free function kernel.
-#define SYCL_KHR_KERNEL()
+#define SYCL_KHR_KERNEL(...)
 ----
 
 The first declaration of the function in the translation unit must be the
@@ -108,6 +114,42 @@ See that extension for details.{endnote}
 The function itself identifies the kernel: the launch APIs described below are
 parameterized on it through a non-type template parameter [code]#Func# (for
 example, [code]#sycl::khr::kernel_function<scale>#).
+
+[[sec:khr-free-function-kernels-properties]]
+=== Kernel properties
+
+This section applies only if the implementation also implements the
+<<sec:khr-kernel-properties,sycl_khr_kernel_properties>> extension.
+
+The [code]#SYCL_KHR_KERNEL# macro can take a comma-separated list of kernel
+properties as its arguments.
+Each property has the same effect on the free function kernel as the
+corresponding attribute in <<sec:kernel.attributes>>, including the effect on
+kernel information queries.
+
+For example:
+
+[source]
+----
+template<std::size_t WG>
+SYCL_KHR_KERNEL(sycl::khr::property::work_group_size<WG>)
+void scale(float factor, float *data) {
+  // ...
+}
+----
+
+The properties must obey all of the following rules.
+A program that violates any of them is ill formed unless stated otherwise.
+
+* Each property must be a constant expression of a type [code]#P# for which
+  [code]#khr::is_property_for_v<P, khr::property::tag::kernel># is [code]#true#.
+
+* No two properties may have the same key.
+
+* Every declaration of the function, in every translation unit, must specify the
+  same set of properties.
+  If declarations in different translation units violate this rule, no
+  diagnostic is required.
 
 [[sec:khr-free-function-kernels-launch]]
 == Launching a free function kernel
