@@ -457,22 +457,20 @@ constexpr size_t WGSIZE = 32;
 // A templated free function kernel.
 template<typename T>
 SYCL_KHR_KERNEL()
-void iota(T start, T *p) {
-  size_t i = sycl::khr::this_nd_item<1>().get_global_linear_id();
+void iota(sycl::nd_item<1> it, T start, T *p) {
+  size_t i = it.get_global_linear_id();
   p[i] = start + static_cast<T>(i);
 }
 
 // Two overloads of a free function kernel.
 SYCL_KHR_KERNEL()
-void ping(float *p) {
-  size_t i = sycl::khr::this_nd_item<1>().get_global_linear_id();
-  p[i] = 1.0f;
+void ping(sycl::nd_item<1> it, float *p) {
+  p[it.get_global_linear_id()] = 1.0f;
 }
 
 SYCL_KHR_KERNEL()
-void ping(int *p) {
-  size_t i = sycl::khr::this_nd_item<1>().get_global_linear_id();
-  p[i] = 1;
+void ping(sycl::nd_item<1> it, int *p) {
+  p[it.get_global_linear_id()] = 1;
 }
 
 int main() {
@@ -488,8 +486,8 @@ int main() {
 
   // For an overloaded kernel, cast to the desired function type to select the
   // overload.
-  sycl::khr::launch_grouped(q, global, local, sycl::khr::kernel_function<(void(*)(float*))ping>, fptr);
-  sycl::khr::launch_grouped(q, global, local, sycl::khr::kernel_function<(void(*)(int*))ping>, iptr);
+  sycl::khr::launch_grouped(q, global, local, sycl::khr::kernel_function<(void(*)(sycl::nd_item<1>, float*))ping>, fptr);
+  sycl::khr::launch_grouped(q, global, local, sycl::khr::kernel_function<(void(*)(sycl::nd_item<1>, int*))ping>, iptr);
 
   q.wait();
 
@@ -519,6 +517,33 @@ void scale(float factor, float *data) {
 // ...
 sycl::khr::launch_grouped(q, sycl::range<1>{N}, sycl::range<1>{WGSIZE},
                           sycl::khr::kernel_function<scale>, 2.0f, data);
+----
+
+The templated and overloaded kernels above can be written the same way.
+The cast that selects an overload then names only the kernel parameters:
+
+[source,,linenums]
+----
+template<typename T>
+SYCL_KHR_KERNEL()
+void iota(T start, T *p) {
+  size_t i = sycl::khr::this_nd_item<1>().get_global_linear_id();
+  p[i] = start + static_cast<T>(i);
+}
+
+SYCL_KHR_KERNEL()
+void ping(float *p) {
+  p[sycl::khr::this_nd_item<1>().get_global_linear_id()] = 1.0f;
+}
+
+SYCL_KHR_KERNEL()
+void ping(int *p) {
+  p[sycl::khr::this_nd_item<1>().get_global_linear_id()] = 1;
+}
+
+// ...
+sycl::khr::launch_grouped(q, global, local, sycl::khr::kernel_function<iota<float>>, 3.14f, fptr);
+sycl::khr::launch_grouped(q, global, local, sycl::khr::kernel_function<(void(*)(float*))ping>, fptr);
 ----
 
 [[sec:khr-free-function-kernels-launch-by-name]]
@@ -619,9 +644,10 @@ so they can be used with any host compiler.{endnote}
 [[sec:khr-free-function-kernels-launch-by-name-example]]
 === Example
 
-The example below launches the [code]#iota# and [code]#ping# kernels from
-<<sec:khr-free-function-kernels-example>> by name, letting the compiler deduce
-the template arguments and resolve the overload from the launch arguments.
+The example below defines the [code]#iota# and [code]#ping# kernels as in
+<<sec:khr-free-function-kernels-example-work-item-queries>> and launches them by
+name, letting the compiler deduce the template arguments and resolve the
+overload from the launch arguments.
 It requires an implementation that defines [code]#SYCL_KHR_KERNEL_CALL#.
 A template argument that cannot be deduced is given explicitly.
 
