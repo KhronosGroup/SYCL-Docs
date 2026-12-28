@@ -13,7 +13,9 @@ so it can be launched by reference to the function rather than only as a lambda.
 [[sec:khr-free-function-kernels-dependencies]]
 == Dependencies
 
-This extension has no required dependencies on other extensions.
+This extension depends on the following other KHR extensions:
+
+* sycl_khr_launch
 
 If the implementation also implements the
 <<sec:khr-kernel-properties,sycl_khr_kernel_properties>> extension, then the
@@ -200,6 +202,34 @@ The variable template [code]#kernel_function<Func># is the value passed to
 specialization is used, for example
 [code]#kernel_function<scale<int>>#.{endnote}
 
+[[sec:khr-free-function-kernels-launch-tags]]
+=== Launch property tags
+
+The launch functions in this section accept the following properties from
+sycl_khr_launch:
+
+* [code]#khr::property::signal_event#
+* [code]#khr::property::wait_event#
+* [code]#khr::property::wait_events#
+
+This extension adds the following property tag types, which the launch functions
+use to check their properties.
+
+[source,role=synopsis,id=api:khr-free-function-kernels-launch-tags]
+----
+namespace sycl::khr::property::tag {
+
+struct launch_task_free_function;
+struct launch_grouped_free_function;
+
+} // namespace sycl::khr::property::tag
+----
+
+For each property [code]#P# above with key [code]#K#, the traits
+[code]#khr::is_property_for<P, TAG># and [code]#khr::is_property_key_for<K,
+TAG># inherit from [code]#std::true_type#, where [code]#TAG# is either of these
+tag types.
+
 [[sec:khr-free-function-kernels-launch-launch_task]]
 === launch_task
 
@@ -210,20 +240,36 @@ specialization is used, for example
 ----
 namespace sycl::khr {
 
+template<auto *Func, typename PropertyOrList, typename... Args>
+void launch_task(const queue &q, kernel_function_s<Func> k,
+                 PropertyOrList props, Args&&... args);                 (1)
+
 template<auto *Func, typename... Args>
-void launch_task(const queue &q, kernel_function_s<Func> k, Args&&... args);
+void launch_task(const queue &q, kernel_function_s<Func> k, Args&&... args);  (2)
 
 } // namespace sycl::khr
 ----
 
-_Constraints:_ Available only if [code]#std::is_invocable_v<decltype(Func),
-Args...># is [code]#true# and [code]#Func# is decorated with the
-[code]#SYCL_KHR_KERNEL# macro.
+_Constraints_ (1)-(2): Available only if [code]#Func# is decorated with the
+[code]#SYCL_KHR_KERNEL# macro and [code]#std::is_invocable_v<decltype(Func),
+Args...># is [code]#true#.
 
-_Effects:_ Enqueues the free function kernel [code]#Func# to the queue [code]#q#
-as a single task.
+_Constraints_ (1): Additionally,
+[code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::launch_task_free_function># is [code]#true#.
+
+_Mandates_ (1): If [code]#PropertyOrList# is a property list, it does not
+contain both [code]#khr::property::wait_event# and
+[code]#khr::property::wait_events#.
+
+_Effects_ (1): Enqueues the free function kernel [code]#Func# to the queue
+[code]#q# as a single task, with [code]#props# applied to the command as
+described by sycl_khr_launch.
 Each value in the [code]#args# pack is passed to the corresponding kernel
 parameter of [code]#Func#.
+
+_Effects_ (2): Equivalent to [code]#+launch_task(q, k,
+khr::empty_properties_t{}, args...);+#.
 
 [[sec:khr-free-function-kernels-launch-launch_grouped]]
 === launch_grouped
@@ -235,14 +281,19 @@ parameter of [code]#Func#.
 ----
 namespace sycl::khr {
 
+template<auto *Func, int Dims, typename PropertyOrList, typename... Args>
+void launch_grouped(const queue &q, range<Dims> global, range<Dims> local,
+                    kernel_function_s<Func> k, PropertyOrList props,
+                    Args&&... args);                                    (1)
+
 template<auto *Func, int Dims, typename... Args>
 void launch_grouped(const queue &q, range<Dims> global, range<Dims> local,
-                    kernel_function_s<Func> k, Args&&... args);
+                    kernel_function_s<Func> k, Args&&... args);         (2)
 
 } // namespace sycl::khr
 ----
 
-_Constraints:_ Available only if [code]#Func# is decorated with the
+_Constraints_ (1)-(2): Available only if [code]#Func# is decorated with the
 [code]#SYCL_KHR_KERNEL# macro, and:
 
 * if the first parameter of [code]#Func# has type [code]#nd_item<D># for some
@@ -251,19 +302,39 @@ _Constraints:_ Available only if [code]#Func# is decorated with the
 * otherwise, [code]#std::is_invocable_v<decltype(Func), Args...># is
   [code]#true#.
 
-_Effects:_ Enqueues the free function kernel [code]#Func# to the queue [code]#q#
-as an ND-range kernel, over the iteration space defined by the global range
-[code]#global# with work-group (local) size [code]#local#.
+_Constraints_ (1): Additionally,
+[code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::launch_grouped_free_function># is [code]#true#.
+
+_Mandates_ (1): If [code]#PropertyOrList# is a property list, it does not
+contain both [code]#khr::property::wait_event# and
+[code]#khr::property::wait_events#.
+
+_Effects_ (1): Enqueues the free function kernel [code]#Func# to the queue
+[code]#q# as an ND-range kernel, over the iteration space defined by the global
+range [code]#global# with work-group (local) size [code]#local#, with
+[code]#props# applied to the command as described by sycl_khr_launch.
 If [code]#Func# has an [code]#nd_item# first parameter, each work-item receives
 its [code]#nd_item# in that parameter.
 Each value in the [code]#args# pack is passed to the corresponding kernel
 parameter of [code]#Func#.
 
+_Effects_ (2): Equivalent to [code]#+launch_grouped(q, global, local, k,
+khr::empty_properties_t{}, args...);+#.
+
 For example:
 
 [source]
 ----
-sycl::khr::launch_grouped(q, global, local, sycl::khr::kernel_function<scale>, factor, data);
+// Without properties.
+sycl::khr::launch_grouped(q, global, local, sycl::khr::kernel_function<scale>,
+                          factor, data);
+
+// With a property that signals an event when the kernel completes.
+sycl::event e = sycl::khr::make_event(q.get_context());
+sycl::khr::launch_grouped(q, global, local, sycl::khr::kernel_function<scale>,
+                          sycl::khr::property::signal_event{e}, factor, data);
+e.wait();
 ----
 
 The [code]#Constraints# above check, at compile time, that arguments can be
