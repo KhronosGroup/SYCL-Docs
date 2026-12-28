@@ -213,9 +213,6 @@ namespace sycl::khr {
 template<auto *Func, typename... Args>
 void launch_task(const queue &q, kernel_function_s<Func> k, Args&&... args);
 
-template<auto *Func, typename... Args>
-void launch_task(handler &h, kernel_function_s<Func> k, Args&&... args);
-
 } // namespace sycl::khr
 ----
 
@@ -224,7 +221,7 @@ Args...># is [code]#true# and [code]#Func# is decorated with the
 [code]#SYCL_KHR_KERNEL# macro.
 
 _Effects:_ Enqueues the free function kernel [code]#Func# to the queue [code]#q#
-(or to the command group of the handler [code]#h#) as a single task.
+as a single task.
 Each value in the [code]#args# pack is passed to the corresponding kernel
 parameter of [code]#Func#.
 
@@ -242,10 +239,6 @@ template<auto *Func, int Dims, typename... Args>
 void launch_grouped(const queue &q, range<Dims> global, range<Dims> local,
                     kernel_function_s<Func> k, Args&&... args);
 
-template<auto *Func, int Dims, typename... Args>
-void launch_grouped(handler &h, range<Dims> global, range<Dims> local,
-                    kernel_function_s<Func> k, Args&&... args);
-
 } // namespace sycl::khr
 ----
 
@@ -259,9 +252,8 @@ _Constraints:_ Available only if [code]#Func# is decorated with the
   [code]#true#.
 
 _Effects:_ Enqueues the free function kernel [code]#Func# to the queue [code]#q#
-(or to the command group of the handler [code]#h#) as an ND-range kernel, over
-the iteration space defined by the global range [code]#global# with work-group
-(local) size [code]#local#.
+as an ND-range kernel, over the iteration space defined by the global range
+[code]#global# with work-group (local) size [code]#local#.
 If [code]#Func# has an [code]#nd_item# first parameter, each work-item receives
 its [code]#nd_item# in that parameter.
 Each value in the [code]#args# pack is passed to the corresponding kernel
