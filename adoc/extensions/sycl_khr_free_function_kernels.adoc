@@ -241,8 +241,8 @@ tag types.
 namespace sycl::khr {
 
 template<auto *Func, typename PropertyOrList, typename... Args>
-void launch_task(const queue &q, kernel_function_s<Func> k,
-                 PropertyOrList props, Args&&... args);                 (1)
+void launch_task(const queue &q, PropertyOrList props,
+                 kernel_function_s<Func> k, Args&&... args);            (1)
 
 template<auto *Func, typename... Args>
 void launch_task(const queue &q, kernel_function_s<Func> k, Args&&... args);  (2)
@@ -268,8 +268,8 @@ described by sycl_khr_launch.
 Each value in the [code]#args# pack is passed to the corresponding kernel
 parameter of [code]#Func#.
 
-_Effects_ (2): Equivalent to [code]#+launch_task(q, k,
-khr::empty_properties_t{}, args...);+#.
+_Effects_ (2): Equivalent to [code]#+launch_task(q, khr::empty_properties_t{},
+k, args...);+#.
 
 [[sec:khr-free-function-kernels-launch-launch_grouped]]
 === launch_grouped
@@ -283,7 +283,7 @@ namespace sycl::khr {
 
 template<auto *Func, int Dims, typename PropertyOrList, typename... Args>
 void launch_grouped(const queue &q, range<Dims> global, range<Dims> local,
-                    kernel_function_s<Func> k, PropertyOrList props,
+                    PropertyOrList props, kernel_function_s<Func> k,
                     Args&&... args);                                    (1)
 
 template<auto *Func, int Dims, typename... Args>
@@ -319,8 +319,8 @@ its [code]#nd_item# in that parameter.
 Each value in the [code]#args# pack is passed to the corresponding kernel
 parameter of [code]#Func#.
 
-_Effects_ (2): Equivalent to [code]#+launch_grouped(q, global, local, k,
-khr::empty_properties_t{}, args...);+#.
+_Effects_ (2): Equivalent to [code]#+launch_grouped(q, global, local,
+khr::empty_properties_t{}, k, args...);+#.
 
 For example:
 
@@ -332,8 +332,8 @@ sycl::khr::launch_grouped(q, global, local, sycl::khr::kernel_function<scale>,
 
 // With a property that signals an event when the kernel completes.
 sycl::event e = sycl::khr::make_event(q.get_context());
-sycl::khr::launch_grouped(q, global, local, sycl::khr::kernel_function<scale>,
-                          sycl::khr::property::signal_event{e}, factor, data);
+sycl::khr::launch_grouped(q, global, local, sycl::khr::property::signal_event{e},
+                          sycl::khr::kernel_function<scale>, factor, data);
 e.wait();
 ----
 
@@ -541,18 +541,27 @@ specialization or overload from the launch arguments.
 #define SYCL_KHR_KERNEL_CALL(kernel-name, args...)
 ----
 
-_Effects:_ Expands to the [code]#kernel_function# argument and the kernel
-arguments of a call to [code]#launch_task# or [code]#launch_grouped#.
-The name [code]#kernel-name# is resolved against the types of [code]#args# using
-ordinary C++ overload resolution and template argument deduction, exactly as the
-expression [code]#kernel-name(args...)# would be resolved.
-The resolved free function kernel is launched with [code]#args# as its kernel
-arguments.
+_Effects:_ A call to [code]#launch_task# or [code]#launch_grouped# in which the
+[code]#kernel_function# argument and the kernel arguments are replaced by
+[code]#SYCL_KHR_KERNEL_CALL(kernel-name, args...)# is equivalent to the same
+call with [code]#kernel_function<F>, args...#, where [code]#F# is the free
+function kernel that [code]#kernel-name# resolves to.
+The name [code]#kernel-name# is resolved using ordinary C++ overload resolution
+and template argument deduction:
+
+* for [code]#launch_task#, as the expression [code]#kernel-name(args...)# would
+  be resolved;
+* for [code]#launch_grouped#, as either the expression
+  [code]#kernel-name(args...)# or the expression [code]#kernel-name(it,
+  args...)# would be resolved, where [code]#it# is an lvalue of type
+  [code]#nd_item<Dims>#.
+
 Each value in the [code]#args# pack is evaluated exactly once.
 
-_Remarks:_ The type of the expansion is unspecified.
+_Remarks:_ The expansion of the macro is unspecified.
 The macro may be used only in place of the [code]#kernel_function# argument and
-the kernel arguments of [code]#launch_task# or [code]#launch_grouped#.
+the kernel arguments of a call to [code]#launch_task# or [code]#launch_grouped#,
+with or without a [code]#props# argument.
 
 For example:
 
@@ -562,15 +571,24 @@ For example:
 //   sycl::khr::launch_grouped(q, global, local,
 //                             sycl::khr::kernel_function<iota<float>>, 3.14f, fptr);
 sycl::khr::launch_grouped(q, global, local, SYCL_KHR_KERNEL_CALL(iota, 3.14f, fptr));
+
+// With properties.
+sycl::event e = sycl::khr::make_event(q.get_context());
+sycl::khr::launch_grouped(q, global, local, sycl::khr::property::signal_event{e},
+                          SYCL_KHR_KERNEL_CALL(iota, 3.14f, fptr));
 ----
 
-A program is ill formed if any of the following is true.
+A program is ill formed, and the implementation must issue a diagnostic, if any
+of the following is true.
 
 * [code]#kernel-name#, resolved against the types of [code]#args#, does not name
   a function that is decorated with the [code]#SYCL_KHR_KERNEL# macro.
 
 * The free function kernel that [code]#kernel-name# resolves to is not declared
   before the use of the macro.
+
+* For [code]#launch_grouped#, both [code]#kernel-name(args...)# and
+  [code]#kernel-name(it, args...)# resolve to a function.
 
 {note}The macro does not call the function.
 It forms a launch of the free function kernel, and calling the function as an
