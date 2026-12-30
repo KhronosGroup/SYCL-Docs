@@ -89,12 +89,12 @@ int main() {
   range<2> global = { N, M };
   event e = khr::make_event(myQueue.get_context());
   khr::properties props{khr::property::signal_event{e}};
-  khr::launch_grouped(myQueue, global, local, [=](nd_item<2> it) {
+  khr::launch_grouped(myQueue, global, local, props, [=](nd_item<2> it) {
     size_t i = it.get_global_id(0);
     size_t j = it.get_global_id(1);
     size_t index = i * M + j;
     c[index] = a[index] + b[index];
-  }, props);
+  });
 
   // Wait for all three kernels to complete before accessing the results.
   // This blocks the host until all previous kernels have completed.
@@ -217,14 +217,23 @@ struct enqueue_wait_event;              // enqueue event wait
 ----
 namespace sycl::khr {
 
-template <typename KernelType, typename PropertyOrList = khr::empty_properties_t>
-void launch(const queue& q, range<1> r, const KernelType& k, PropertyOrList props = {}); (1)
+template <typename KernelType, typename PropertyOrList>                              (1)
+void launch(const queue& q, range<1> r, PropertyOrList props, const KernelType& k);
 
-template <typename KernelType, typename PropertyOrList = khr::empty_properties_t>
-void launch(const queue& q, range<2> r, const KernelType& k, PropertyOrList props = {}); (2)
+template <typename KernelType, typename PropertyOrList>                              (2)
+void launch(const queue& q, range<2> r, PropertyOrList props, const KernelType& k);
 
-template <typename KernelType, typename PropertyOrList = khr::empty_properties_t>
-void launch(const queue& q, range<3> r, const KernelType& k, PropertyOrList props = {}); (3)
+template <typename KernelType, typename PropertyOrList>                              (3)
+void launch(const queue& q, range<3> r, PropertyOrList props, const KernelType& k);
+
+template <typename KernelType>                                                       (4)
+void launch(const queue& q, range<1> r, const KernelType& k);
+
+template <typename KernelType>                                                       (5)
+void launch(const queue& q, range<2> r, const KernelType& k);
+
+template <typename KernelType>                                                       (6)
+void launch(const queue& q, range<3> r, const KernelType& k);
 
 } // namespace sycl::khr
 ----
@@ -249,6 +258,9 @@ q.submit([&](handler& h) {
 });
 ----
 
+_Effects_ (4)-(6): Equivalent to: [code]#+launch(q, r,
+khr::empty_properties_t{}, k);+#.
+
 '''
 
 // Launch a basic parallel_for with a sycl::kernel object.
@@ -258,23 +270,23 @@ q.submit([&](handler& h) {
 ----
 namespace sycl::khr {
 
-template <typename... Args, typename PropertyOrList>
-void launch(const queue& q, range<1> r, const kernel& k, PropertyOrList props, Args&&... args); (1)
+template <typename PropertyOrList, typename... Args>                                             (1)
+void launch(const queue& q, range<1> r, PropertyOrList props, const kernel& k, Args&&... args);
 
-template <typename... Args, typename PropertyOrList>
-void launch(const queue& q, range<2> r, const kernel& k, PropertyOrList props, Args&&... args); (2)
+template <typename PropertyOrList, typename... Args>                                             (2)
+void launch(const queue& q, range<2> r, PropertyOrList props, const kernel& k, Args&&... args);
 
-template <typename... Args, typename PropertyOrList>
-void launch(const queue& q, range<3> r, const kernel& k, PropertyOrList props, Args&&... args); (3)
+template <typename PropertyOrList, typename... Args>                                             (3)
+void launch(const queue& q, range<3> r, PropertyOrList props, const kernel& k, Args&&... args);
 
-template <typename... Args>
-void launch(const queue& q, range<1> r, const kernel& k, Args&&... args);                                            (4)
+template <typename... Args>                                                                      (4)
+void launch(const queue& q, range<1> r, const kernel& k, Args&&... args);
 
-template <typename... Args>
-void launch(const queue& q, range<2> r, const kernel& k, Args&&... args);                                            (5)
+template <typename... Args>                                                                      (5)
+void launch(const queue& q, range<2> r, const kernel& k, Args&&... args);
 
-template <typename... Args>
-void launch(const queue& q, range<3> r, const kernel& k, Args&&... args);                                            (6)
+template <typename... Args>                                                                      (6)
+void launch(const queue& q, range<3> r, const kernel& k, Args&&... args);
 
 } // namespace sycl::khr
 ----
@@ -300,8 +312,8 @@ q.submit([&](handler& h) {
 });
 ----
 
-_Effects_ (4)-(6): Equivalent to: [code]#+launch(q, r, k,
-khr::empty_properties_t{}, args...);+#.
+_Effects_ (4)-(6): Equivalent to: [code]#+launch(q, r,
+khr::empty_properties_t{}, k, args...);+#.
 
 '''
 
@@ -312,23 +324,23 @@ khr::empty_properties_t{}, args...);+#.
 ----
 namespace sycl::khr {
 
-template <typename KernelType, typename PropertyOrList, typename... Reductions>
-void launch_reduce(const queue& q, range<1> r, const KernelType& k, PropertyOrList props, Reductions&&... reductions); (1)
+template <typename KernelType, typename PropertyOrList, typename... Reductions>                                         (1)
+void launch_reduce(const queue& q, range<1> r, PropertyOrList props, const KernelType& k, Reductions&&... reductions);
 
-template <typename KernelType, typename PropertyOrList, typename... Reductions>
-void launch_reduce(const queue& q, range<2> r, const KernelType& k, PropertyOrList props, Reductions&&... reductions); (2)
+template <typename KernelType, typename PropertyOrList, typename... Reductions>                                         (2)
+void launch_reduce(const queue& q, range<2> r, PropertyOrList props, const KernelType& k, Reductions&&... reductions);
 
-template <typename KernelType, typename PropertyOrList, typename... Reductions>
-void launch_reduce(const queue& q, range<3> r, const KernelType& k, PropertyOrList props, Reductions&&... reductions); (3)
+template <typename KernelType, typename PropertyOrList, typename... Reductions>                                         (3)
+void launch_reduce(const queue& q, range<3> r, PropertyOrList props, const KernelType& k, Reductions&&... reductions);
 
-template <typename KernelType, typename... Reductions>
-void launch_reduce(const queue& q, range<1> r, const KernelType& k, Reductions&&... reductions);                                            (4)
+template <typename KernelType, typename... Reductions>                                                                  (4)
+void launch_reduce(const queue& q, range<1> r, const KernelType& k, Reductions&&... reductions);
 
-template <typename KernelType, typename... Reductions>
-void launch_reduce(const queue& q, range<2> r, const KernelType& k, Reductions&&... reductions);                                            (5)
+template <typename KernelType, typename... Reductions>                                                                  (5)
+void launch_reduce(const queue& q, range<2> r, const KernelType& k, Reductions&&... reductions);
 
-template <typename KernelType, typename... Reductions>
-void launch_reduce(const queue& q, range<3> r, const KernelType& k, Reductions&&... reductions);                                            (6)
+template <typename KernelType, typename... Reductions>                                                                  (6)
+void launch_reduce(const queue& q, range<3> r, const KernelType& k, Reductions&&... reductions);
 
 } // namespace sycl::khr
 ----
@@ -358,8 +370,8 @@ q.submit([&](handler& h) {
 });
 ----
 
-_Effects_ (4)-(6): Equivalent to [code]#+launch_reduce(q, r, k,
-khr::empty_properties_t{}, reductions...);+#.
+_Effects_ (4)-(6): Equivalent to [code]#+launch_reduce(q, r,
+khr::empty_properties_t{}, k, reductions...);+#.
 
 '''
 
@@ -372,14 +384,23 @@ khr::empty_properties_t{}, reductions...);+#.
 ----
 namespace sycl::khr {
 
-template <typename KernelType, typename PropertyOrList = khr::empty_properties_t>
-void launch_grouped(const queue& q, range<1> r, range<1> size, const KernelType& k, PropertyOrList props = {}); (1)
+template <typename KernelType, typename PropertyOrList>                                                     (1)
+void launch_grouped(const queue& q, range<1> r, range<1> size, PropertyOrList props, const KernelType& k);
 
-template <typename KernelType, typename PropertyOrList = khr::empty_properties_t>
-void launch_grouped(const queue& q, range<2> r, range<2> size, const KernelType& k, PropertyOrList props = {}); (2)
+template <typename KernelType, typename PropertyOrList>                                                     (2)
+void launch_grouped(const queue& q, range<2> r, range<2> size, PropertyOrList props, const KernelType& k);
 
-template <typename KernelType, typename PropertyOrList = khr::empty_properties_t>
-void launch_grouped(const queue& q, range<3> r, range<3> size, const KernelType& k, PropertyOrList props = {}); (3)
+template <typename KernelType, typename PropertyOrList>                                                     (3)
+void launch_grouped(const queue& q, range<3> r, range<3> size, PropertyOrList props, const KernelType& k);
+
+template <typename KernelType>                                                                              (4)
+void launch_grouped(const queue& q, range<1> r, range<1> size, const KernelType& k);
+
+template <typename KernelType>                                                                              (5)
+void launch_grouped(const queue& q, range<2> r, range<2> size, const KernelType& k);
+
+template <typename KernelType>                                                                              (6)
+void launch_grouped(const queue& q, range<3> r, range<3> size, const KernelType& k);
 
 } // namespace sycl::khr
 ----
@@ -404,6 +425,9 @@ q.submit([&](handler& h) {
 });
 ----
 
+_Effects_ (4)-(6): Equivalent to [code]#+launch_grouped(q, r, size,
+khr::empty_properties_t{}, k);+#.
+
 '''
 
 // Launch an ND-range parallel_for with a sycl::kernel object.
@@ -413,23 +437,23 @@ q.submit([&](handler& h) {
 ----
 namespace sycl::khr {
 
-template <typename... Args, typename PropertyOrList>
-void launch_grouped(const queue& q, range<1> r, range<1> size, const kernel& k, PropertyOrList props, Args&&... args); (1)
+template <typename PropertyOrList, typename... Args>                                                                    (1)
+void launch_grouped(const queue& q, range<1> r, range<1> size, PropertyOrList props, const kernel& k, Args&&... args);
 
-template <typename... Args, typename PropertyOrList>
-void launch_grouped(const queue& q, range<2> r, range<2> size, const kernel& k, PropertyOrList props, Args&&... args); (2)
+template <typename PropertyOrList, typename... Args>                                                                    (2)
+void launch_grouped(const queue& q, range<2> r, range<2> size, PropertyOrList props, const kernel& k, Args&&... args);
 
-template <typename... Args, typename PropertyOrList>
-void launch_grouped(const queue& q, range<3> r, range<3> size, const kernel& k, PropertyOrList props, Args&&... args); (3)
+template <typename PropertyOrList, typename... Args>                                                                    (3)
+void launch_grouped(const queue& q, range<3> r, range<3> size, PropertyOrList props, const kernel& k, Args&&... args);
 
-template <typename... Args>
-void launch_grouped(const queue& q, range<1> r, range<1> size, const kernel& k, Args&&... args);                                            (4)
+template <typename... Args>                                                                                             (4)
+void launch_grouped(const queue& q, range<1> r, range<1> size, const kernel& k, Args&&... args);
 
-template <typename... Args>
-void launch_grouped(const queue& q, range<2> r, range<2> size, const kernel& k, Args&&... args);                                            (5)
+template <typename... Args>                                                                                             (5)
+void launch_grouped(const queue& q, range<2> r, range<2> size, const kernel& k, Args&&... args);
 
-template <typename... Args>
-void launch_grouped(const queue& q, range<3> r, range<3> size, const kernel& k, Args&&... args);                                            (6)
+template <typename... Args>                                                                                             (6)
+void launch_grouped(const queue& q, range<3> r, range<3> size, const kernel& k, Args&&... args);
 
 } // namespace sycl::khr
 ----
@@ -455,8 +479,8 @@ q.submit([&](handler& h) {
 });
 ----
 
-_Effects_ (4)-(6): Equivalent to: [code]#+launch_grouped(q, r, size, k,
-khr::empty_properties_t{}, args...);+#.
+_Effects_ (4)-(6): Equivalent to: [code]#+launch_grouped(q, r, size,
+khr::empty_properties_t{}, k, args...);+#.
 
 '''
 
@@ -467,23 +491,23 @@ khr::empty_properties_t{}, args...);+#.
 ----
 namespace sycl::khr {
 
-template <typename KernelType, typename PropertyOrList, typename... Reductions>
-void launch_grouped_reduce(const queue& q, range<1> r, range<1> size, const KernelType& k, PropertyOrList props, Reductions&&... reductions); (1)
+template <typename KernelType, typename PropertyOrList, typename... Reductions>                                                                (1)
+void launch_grouped_reduce(const queue& q, range<1> r, range<1> size, PropertyOrList props, const KernelType& k, Reductions&&... reductions);
 
-template <typename KernelType, typename PropertyOrList, typename... Reductions>
-void launch_grouped_reduce(const queue& q, range<2> r, range<2> size, const KernelType& k, PropertyOrList props, Reductions&&... reductions); (2)
+template <typename KernelType, typename PropertyOrList, typename... Reductions>                                                                (2)
+void launch_grouped_reduce(const queue& q, range<2> r, range<2> size, PropertyOrList props, const KernelType& k, Reductions&&... reductions);
 
-template <typename KernelType, typename PropertyOrList, typename... Reductions>
-void launch_grouped_reduce(const queue& q, range<3> r, range<3> size, const KernelType& k, PropertyOrList props, Reductions&&... reductions); (3)
+template <typename KernelType, typename PropertyOrList, typename... Reductions>                                                                (3)
+void launch_grouped_reduce(const queue& q, range<3> r, range<3> size, PropertyOrList props, const KernelType& k, Reductions&&... reductions);
 
-template <typename KernelType, typename... Reductions>
-void launch_grouped_reduce(const queue& q, range<1> r, range<1> size, const KernelType& k, Reductions&&... reductions);                                            (4)
+template <typename KernelType, typename... Reductions>                                                                                         (4)
+void launch_grouped_reduce(const queue& q, range<1> r, range<1> size, const KernelType& k, Reductions&&... reductions);
 
-template <typename KernelType, typename... Reductions>
-void launch_grouped_reduce(const queue& q, range<2> r, range<2> size, const KernelType& k, Reductions&&... reductions);                                            (5)
+template <typename KernelType, typename... Reductions>                                                                                         (5)
+void launch_grouped_reduce(const queue& q, range<2> r, range<2> size, const KernelType& k, Reductions&&... reductions);
 
-template <typename KernelType, typename... Reductions>
-void launch_grouped_reduce(const queue& q, range<3> r, range<3> size, const KernelType& k, Reductions&&... reductions);                                            (6)
+template <typename KernelType, typename... Reductions>                                                                                         (6)
+void launch_grouped_reduce(const queue& q, range<3> r, range<3> size, const KernelType& k, Reductions&&... reductions);
 
 } // namespace sycl::khr
 ----
@@ -511,8 +535,8 @@ q.submit([&](handler& h) {
 });
 ----
 
-_Effects_ (4)-(6): Equivalent to [code]#+launch_grouped_reduce(q, r, size, k,
-khr::empty_properties_t{}, reductions...);+#.
+_Effects_ (4)-(6): Equivalent to [code]#+launch_grouped_reduce(q, r, size,
+khr::empty_properties_t{}, k, reductions...);+#.
 
 '''
 
@@ -525,23 +549,27 @@ khr::empty_properties_t{}, reductions...);+#.
 ----
 namespace sycl::khr {
 
-template <typename KernelType, typename PropertyOrList = khr::empty_properties_t>
-void launch_task(const queue& q, const KernelType& k, PropertyOrList props = {});
+template <typename KernelType, typename PropertyOrList>                       (1)
+void launch_task(const queue& q, PropertyOrList props, const KernelType& k);
+
+template <typename KernelType>                                                (2)
+void launch_task(const queue& q, const KernelType& k);
 
 } // namespace sycl::khr
 ----
 
-_Constraints:_
+_Constraints_ (1):
 
 * [code]#khr::is_property_for_v<PropertyOrList,
   khr::property::tag::launch_task_kernel_callable># is [code]#true#, or
 * [code]#khr::is_property_list_for_v<PropertyOrList,
   khr::property::tag::launch_task_kernel_callable># is [code]#true#.
 
-_Mandates_: If [code]#PropertyOrList# is a property list, it does not contain
-both [api]#khr::property::wait_event# and [api]#khr::property::wait_events#.
+_Mandates_ (1): If [code]#PropertyOrList# is a property list, it does not
+contain both [api]#khr::property::wait_event# and
+[api]#khr::property::wait_events#.
 
-_Effects:_ Equivalent to:
+_Effects_ (1): Equivalent to:
 [source,sycl]
 ----
 q.submit([&](handler& h) {
@@ -549,6 +577,9 @@ q.submit([&](handler& h) {
   h.single_task(k);
 });
 ----
+
+_Effects_ (2): Equivalent to [code]#+launch_task(q, khr::empty_properties_t{},
+k);+#.
 
 '''
 
@@ -559,11 +590,11 @@ q.submit([&](handler& h) {
 ----
 namespace sycl::khr {
 
-template <typename... Args, typename PropertyOrList>
-void launch_task(const queue& q, const kernel& k, PropertyOrList props, Args&&... args); (1)
+template <typename PropertyOrList, typename... Args>                                      (1)
+void launch_task(const queue& q, PropertyOrList props, const kernel& k, Args&&... args);
 
-template <typename... Args>
-void launch_task(const queue& q, const kernel& k, Args&&... args);                                            (2)
+template <typename... Args>                                                               (2)
+void launch_task(const queue& q, const kernel& k, Args&&... args);
 
 } // namespace sycl::khr
 ----
@@ -585,8 +616,8 @@ q.submit([&](handler& h) {
 });
 ----
 
-_Effects_ (2): Equivalent to [code]#+launch_task(q, k,
-khr::empty_properties_t{}, args...);+#.
+_Effects_ (2): Equivalent to [code]#+launch_task(q, khr::empty_properties_t{},
+k, args...);+#.
 
 '''
 
@@ -597,26 +628,30 @@ khr::empty_properties_t{}, args...);+#.
 ----
 namespace sycl::khr {
 
-template <typename T, typename PropertyOrList = khr::empty_properties_t>
-void launch_host(const queue& q, T&& hostTaskCallable, PropertyOrList props = {});
+template <typename T, typename PropertyOrList>                                 (1)
+void launch_host(const queue& q, PropertyOrList props, T&& hostTaskCallable);
+
+template <typename T>                                                          (2)
+void launch_host(const queue& q, T&& hostTaskCallable);
 
 } // namespace sycl::khr
 ----
 
-_Constraints:_
+_Constraints_ (1):
 
 * [code]#khr::is_property_for_v<PropertyOrList,
   khr::property::tag::launch_host_task># is [code]#true#, or
 * [code]#khr::is_property_list_for_v<PropertyOrList,
   khr::property::tag::launch_host_task># is [code]#true#.
 
-_Mandates_: If [code]#PropertyOrList# is a property list, it does not contain
-both [api]#khr::property::wait_event# and [api]#khr::property::wait_events#.
+_Mandates_ (1): If [code]#PropertyOrList# is a property list, it does not
+contain both [api]#khr::property::wait_event# and
+[api]#khr::property::wait_events#.
 
 _Preconditions:_ The callable function [code]#hostTaskCallable# does not call
 any function in the [code]#sycl# namespace.
 
-_Effects:_ Equivalent to:
+_Effects_ (1): Equivalent to:
 [source,sycl]
 ----
 q.submit([&](handler& h) {
@@ -624,6 +659,9 @@ q.submit([&](handler& h) {
   h.host_task(hostTaskCallable);
 });
 ----
+
+_Effects_ (2): Equivalent to [code]#+launch_host(q, khr::empty_properties_t{},
+hostTaskCallable);+#.
 
 '''
 
