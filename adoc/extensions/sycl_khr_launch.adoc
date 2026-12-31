@@ -255,6 +255,15 @@ q.submit([&](handler& h) {
 _Effects_ (4)-(6): Equivalent to: [code]#+launch(q, r,
 khr::empty_properties_t{}, k);+#.
 
+_Throws_ (1)-(3):
+
+* A synchronous [code]#exception# with the [code]#errc::invalid# error code if
+  [code]#PropertyOrList# contains [api]#khr::property::signal_event# and the
+  event's context does not match the context of [code]#q#.
+* A synchronous [code]#exception# with the [code]#errc::invalid# error code if
+  [code]#PropertyOrList# contains [api]#khr::property::use_kernel_bundle# and
+  the kernel bundle's context does not match the context of [code]#q#.
+
 '''
 
 // Launch a basic parallel_for with a sycl::kernel object.
@@ -304,6 +313,10 @@ q.submit([&](handler& h) {
 
 _Effects_ (4)-(6): Equivalent to: [code]#+launch(q, r,
 khr::empty_properties_t{}, k, args...);+#.
+
+_Throws_ (1)-(3): A synchronous [code]#exception# with the [code]#errc::invalid#
+error code if [code]#PropertyOrList# contains [api]#khr::property::signal_event#
+and the event's context does not match the context of [code]#q#.
 
 '''
 
@@ -361,6 +374,15 @@ q.submit([&](handler& h) {
 _Effects_ (4)-(6): Equivalent to [code]#+launch_reduce(q, r,
 khr::empty_properties_t{}, k, reductions...);+#.
 
+_Throws_ (1)-(3):
+
+* A synchronous [code]#exception# with the [code]#errc::invalid# error code if
+  [code]#PropertyOrList# contains [api]#khr::property::signal_event# and the
+  event's context does not match the context of [code]#q#.
+* A synchronous [code]#exception# with the [code]#errc::invalid# error code if
+  [code]#PropertyOrList# contains [api]#khr::property::use_kernel_bundle# and
+  the kernel bundle's context does not match the context of [code]#q#.
+
 '''
 
 === Grouped kernel launch
@@ -412,6 +434,15 @@ q.submit([&](handler& h) {
 _Effects_ (4)-(6): Equivalent to [code]#+launch_grouped(q, r, size,
 khr::empty_properties_t{}, k);+#.
 
+_Throws_ (1)-(3):
+
+* A synchronous [code]#exception# with the [code]#errc::invalid# error code if
+  [code]#PropertyOrList# contains [api]#khr::property::signal_event# and the
+  event's context does not match the context of [code]#q#.
+* A synchronous [code]#exception# with the [code]#errc::invalid# error code if
+  [code]#PropertyOrList# contains [api]#khr::property::use_kernel_bundle# and
+  the kernel bundle's context does not match the context of [code]#q#.
+
 '''
 
 // Launch an ND-range parallel_for with a sycl::kernel object.
@@ -461,6 +492,10 @@ q.submit([&](handler& h) {
 
 _Effects_ (4)-(6): Equivalent to: [code]#+launch_grouped(q, r, size,
 khr::empty_properties_t{}, k, args...);+#.
+
+_Throws_ (1)-(3): A synchronous [code]#exception# with the [code]#errc::invalid#
+error code if [code]#PropertyOrList# contains [api]#khr::property::signal_event#
+and the event's context does not match the context of [code]#q#.
 
 '''
 
@@ -518,6 +553,15 @@ q.submit([&](handler& h) {
 _Effects_ (4)-(6): Equivalent to [code]#+launch_grouped_reduce(q, r, size,
 khr::empty_properties_t{}, k, reductions...);+#.
 
+_Throws_ (1)-(3):
+
+* A synchronous [code]#exception# with the [code]#errc::invalid# error code if
+  [code]#PropertyOrList# contains [api]#khr::property::signal_event# and the
+  event's context does not match the context of [code]#q#.
+* A synchronous [code]#exception# with the [code]#errc::invalid# error code if
+  [code]#PropertyOrList# contains [api]#khr::property::use_kernel_bundle# and
+  the kernel bundle's context does not match the context of [code]#q#.
+
 '''
 
 === Task kernel launch
@@ -557,6 +601,15 @@ q.submit([&](handler& h) {
 _Effects_ (2): Equivalent to [code]#+launch_task(q, khr::empty_properties_t{},
 k);+#.
 
+_Throws_ (1):
+
+* A synchronous [code]#exception# with the [code]#errc::invalid# error code if
+  [code]#PropertyOrList# contains [api]#khr::property::signal_event# and the
+  event's context does not match the context of [code]#q#.
+* A synchronous [code]#exception# with the [code]#errc::invalid# error code if
+  [code]#PropertyOrList# contains [api]#khr::property::use_kernel_bundle# and
+  the kernel bundle's context does not match the context of [code]#q#.
+
 '''
 
 // Launch a single work-item with a sycl::kernel object.
@@ -576,7 +629,7 @@ void launch_task(const queue& q, const kernel& k, Args&&... args);
 ----
 
 _Constraints_ (1): [code]#khr::is_property_or_list_for_v<PropertyOrList,
-khr::property::tag::launch_kernel_launch_task_kernel_object># is [code]#true#.
+khr::property::tag::launch_task_kernel_object># is [code]#true#.
 
 _Effects_ (1): Equivalent to:
 [source,sycl]
@@ -590,6 +643,10 @@ q.submit([&](handler& h) {
 
 _Effects_ (2): Equivalent to [code]#+launch_task(q, khr::empty_properties_t{},
 k, args...);+#.
+
+_Throws_ (1): A synchronous [code]#exception# with the [code]#errc::invalid#
+error code if [code]#PropertyOrList# contains [api]#khr::property::signal_event#
+and the event's context does not match the context of [code]#q#.
 
 '''
 
@@ -631,6 +688,10 @@ q.submit([&](handler& h) {
 _Effects_ (2): Equivalent to [code]#+launch_host(q, khr::empty_properties_t{},
 hostTaskCallable);+#.
 
+_Throws_ (1): A synchronous [code]#exception# with the [code]#errc::invalid#
+error code if [code]#PropertyOrList# contains [api]#khr::property::signal_event#
+and the event's context does not match the context of [code]#q#.
+
 '''
 
 === Memory operations
@@ -660,6 +721,10 @@ q.submit([&](handler& h) {
   h.memcpy(dest, src, numBytes);
 });
 ----
+
+_Throws_: A synchronous [code]#exception# with the [code]#errc::invalid# error
+code if [code]#PropertyOrList# contains [api]#khr::property::signal_event# and
+the event's context does not match the context of [code]#q#.
 
 '''
 
@@ -703,6 +768,10 @@ q.submit([&](handler& h) {
 });
 ----
 
+_Throws_: A synchronous [code]#exception# with the [code]#errc::invalid# error
+code if [code]#PropertyOrList# contains [api]#khr::property::signal_event# and
+the event's context does not match the context of [code]#q#.
+
 '''
 
 .[apidef]#khr::enqueue_memset#
@@ -730,6 +799,10 @@ q.submit([&](handler& h) {
   h.memset(ptr, value, numBytes);
 });
 ----
+
+_Throws_: A synchronous [code]#exception# with the [code]#errc::invalid# error
+code if [code]#PropertyOrList# contains [api]#khr::property::signal_event# and
+the event's context does not match the context of [code]#q#.
 
 '''
 
@@ -762,6 +835,10 @@ q.submit([&](handler& h) {
 });
 ----
 
+_Throws_: A synchronous [code]#exception# with the [code]#errc::invalid# error
+code if [code]#PropertyOrList# contains [api]#khr::property::signal_event# and
+the event's context does not match the context of [code]#q#.
+
 '''
 
 .[apidef]#khr::enqueue_prefetch#
@@ -790,6 +867,10 @@ q.submit([&](handler& h) {
 });
 ----
 
+_Throws_: A synchronous [code]#exception# with the [code]#errc::invalid# error
+code if [code]#PropertyOrList# contains [api]#khr::property::signal_event# and
+the event's context does not match the context of [code]#q#.
+
 '''
 
 .[apidef]#khr::enqueue_mem_advise#
@@ -817,6 +898,10 @@ q.submit([&](handler& h) {
   h.mem_advise(ptr, numBytes, advice);
 });
 ----
+
+_Throws_: A synchronous [code]#exception# with the [code]#errc::invalid# error
+code if [code]#PropertyOrList# contains [api]#khr::property::signal_event# and
+the event's context does not match the context of [code]#q#.
 
 '''
 
@@ -854,6 +939,10 @@ signaled when the barrier completes.
 {note}If a barrier is submitted to an in-order queue with no properties, then
 this operation may be a no-op.
 {endnote}
+
+_Throws_: A synchronous [code]#exception# with the [code]#errc::invalid# error
+code if [code]#PropertyOrList# contains [api]#khr::property::signal_event# and
+the event's context does not match the context of [code]#q#.
 
 '''
 
@@ -913,6 +1002,10 @@ provided event ([code]#e#) has completed.
 Once the above conditions are met, the event (specified by
 [api]#khr::property::signal_event#) is signaled, if provided.
 
+_Throws_: A synchronous [code]#exception# with the [code]#errc::invalid# error
+code if [code]#PropertyOrList# contains [api]#khr::property::signal_event# and
+the event's context does not match the context of [code]#q#.
+
 '''
 
 .[apidef]#khr::enqueue_wait_events#
@@ -941,6 +1034,10 @@ provided events ([code]#evts#) have completed.
 
 Once the above conditions are met, the event (specified by
 [api]#khr::property::signal_event#) is signaled, if provided.
+
+_Throws_: A synchronous [code]#exception# with the [code]#errc::invalid# error
+code if [code]#PropertyOrList# contains [api]#khr::property::signal_event# and
+the event's context does not match the context of [code]#q#.
 
 '''
 
@@ -1159,18 +1256,3 @@ In those specifications, _applying_ [code]#props# to [code]#h# means:
 
 {note}No [code]#event# object is created for the command unless [code]#props#
 contains [code]#property::signal_event#.{endnote}
-
-Remember to say something about [code]#signal_event# throwing if the contexts
-don't match.
-
-=== Combining properties
-
-== New free functions
-
-=== Kernel launch
-
-=== Host tasks
-
-=== Memory operations
-
-=== Command and event barriers
