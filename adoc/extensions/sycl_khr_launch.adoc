@@ -920,19 +920,22 @@ Once the above conditions are met, the event (specified by
 ----
 namespace sycl::khr {
 
-template <typename PropertyOrList = khr::empty_properties_t>
-void enqueue_wait_events(const queue& q, const std::vector<event>& evts, PropertyOrList props = {}); (1)
+template <typename PropertyOrList = khr::empty_properties_t>                                          (1)
+void enqueue_wait_events(const queue& q, const std::vector<event>& evts, PropertyOrList props = {});
 
-template <typename PropertyOrList = khr::empty_properties_t>
-void enqueue_wait_events(const queue& q, std::span<const event> evts, PropertyOrList props = {}); // Requires C++20 (2)
+// C++20
+template <typename PropertyOrList = khr::empty_properties_t>                                          (2)
+void enqueue_wait_events(const queue& q, std::span<const event> evts, PropertyOrList props = {});
 
 } // namespace sycl::khr
 ----
 
-_Constraints_ (1-2): [code]#khr::is_property_or_list_for_v<PropertyOrList,
+_Minimum C++ Version_ (2): {cpp20}
+
+_Constraints_: [code]#khr::is_property_or_list_for_v<PropertyOrList,
 khr::property::tag::enqueue_wait_event># is [code]#true#.
 
-_Effects_ (1)-(2): Enqueues an event barrier.
+_Effects_: Enqueues an event barrier.
 Any commands submitted after this barrier cannot begin execution until the
 provided events ([code]#evts#) have completed.
 
