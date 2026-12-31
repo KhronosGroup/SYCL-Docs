@@ -137,10 +137,8 @@ event make_event(const context& c, PropertyOrList props = {});
 } // namespace sycl::khr
 ----
 
-_Constraints:_
-
-* [api]#khr::is_property_for_v<PropertyOrList, event># is [code]#true#, or
-* [api]#khr::is_property_list_for_v<PropertyOrList, event># is [code]#true#.
+_Constraints:_ [api]#khr::is_property_or_list_for_v<PropertyOrList, event># is
+[code]#true#.
 
 _Returns:_ An event that is associated with context [code]#c#.
 The event is in the "signaled" state.
@@ -238,12 +236,8 @@ void launch(const queue& q, range<3> r, const KernelType& k);
 } // namespace sycl::khr
 ----
 
-_Constraints_ (1)-(3):
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::launch_kernel_callable># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::launch_kernel_callable># is [code]#true#.
+_Constraints_ (1)-(3): [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::launch_kernel_callable># is [code]#true#.
 
 _Mandates_ (1)-(3): If [code]#PropertyOrList# is a property list, it does not
 contain both [api]#khr::property::wait_event# and
@@ -291,12 +285,8 @@ void launch(const queue& q, range<3> r, const kernel& k, Args&&... args);
 } // namespace sycl::khr
 ----
 
-_Constraints_ (1)-(3):
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::launch_kernel_object># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::launch_kernel_object># is [code]#true#.
+_Constraints_ (1)-(3): [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::launch_kernel_object># is [code]#true#.
 
 _Mandates_ (1)-(3): If [code]#PropertyOrList# is a property list, it does not
 contain both [api]#khr::property::wait_event# and
@@ -347,9 +337,7 @@ void launch_reduce(const queue& q, range<3> r, const KernelType& k, Reductions&&
 
 _Constraints_ (1)-(3):
 
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::launch_kernel_callable># is [code]#true# or
-  [code]#khr::is_property_list_for_v<PropertyOrList,
+* [code]#khr::is_property_or_list_for_v<PropertyOrList,
   khr::property::tag::launch_kernel_callable># is [code]#true#; and
 * The [code]#Reductions# pack consists of 1 or more objects created by the
   [code]#reduction# function.
@@ -405,12 +393,8 @@ void launch_grouped(const queue& q, range<3> r, range<3> size, const KernelType&
 } // namespace sycl::khr
 ----
 
-_Constraints_ (1)-(3):
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::launch_kernel_callable># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::launch_kernel_callable># is [code]#true#.
+_Constraints_ (1)-(3): [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::launch_kernel_callable># is [code]#true#.
 
 _Mandates_ (1)-(3): If [code]#PropertyOrList# is a property list, it does not
 contain both [api]#khr::property::wait_event# and
@@ -458,12 +442,8 @@ void launch_grouped(const queue& q, range<3> r, range<3> size, const kernel& k, 
 } // namespace sycl::khr
 ----
 
-_Constraints_ (1)-(3):
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::launch_kernel_object># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::launch_kernel_object># is [code]#true#.
+_Constraints_ (1)-(3): [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::launch_kernel_object># is [code]#true#.
 
 _Mandates_ (1)-(3): If [code]#PropertyOrList# is a property list, it does not
 contain both [api]#khr::property::wait_event# and
@@ -512,12 +492,8 @@ void launch_grouped_reduce(const queue& q, range<3> r, range<3> size, const Kern
 } // namespace sycl::khr
 ----
 
-_Constraints_ (1)-(3):
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::launch_kernel_callable># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::launch_kernel_callable># is [code]#true#.
+_Constraints_ (1)-(3): [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::launch_kernel_callable># is [code]#true#.
 
 _Mandates_ (1)-(3): If [code]#PropertyOrList# is a property list, it does not
 contain both [api]#khr::property::wait_event# and
@@ -558,12 +534,8 @@ void launch_task(const queue& q, const KernelType& k);
 } // namespace sycl::khr
 ----
 
-_Constraints_ (1):
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::launch_task_kernel_callable># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::launch_task_kernel_callable># is [code]#true#.
+_Constraints_ (1): [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::launch_task_kernel_callable># is [code]#true#.
 
 _Mandates_ (1): If [code]#PropertyOrList# is a property list, it does not
 contain both [api]#khr::property::wait_event# and
@@ -599,12 +571,8 @@ void launch_task(const queue& q, const kernel& k, Args&&... args);
 } // namespace sycl::khr
 ----
 
-_Constraints_ (1):
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::launch_task_kernel_object># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::launch_kernel_launch_task_kernel_object># is [code]#true#.
+_Constraints_ (1): [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::launch_kernel_launch_task_kernel_object># is [code]#true#.
 
 _Effects_ (1): Equivalent to:
 [source,sycl]
@@ -637,12 +605,8 @@ void launch_host(const queue& q, T&& hostTaskCallable);
 } // namespace sycl::khr
 ----
 
-_Constraints_ (1):
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::launch_host_task># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::launch_host_task># is [code]#true#.
+_Constraints_ (1): [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::launch_host_task># is [code]#true#.
 
 _Mandates_ (1): If [code]#PropertyOrList# is a property list, it does not
 contain both [api]#khr::property::wait_event# and
@@ -678,12 +642,8 @@ void enqueue_memcpy(const queue& q, void* dest, const void* src, size_t numBytes
 } // namespace sycl::khr
 ----
 
-_Constraints:_
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::enqueue_copy># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::enqueue_copy># is [code]#true#.
+_Constraints:_ [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::enqueue_copy># is [code]#true#.
 
 _Mandates_: If [code]#PropertyOrList# is a property list, it does not contain
 both [api]#khr::property::wait_event# and [api]#khr::property::wait_events#.
@@ -712,9 +672,7 @@ void enqueue_copy(const queue& q, const T* src, T* dest, size_t count, PropertyO
 
 _Constraints:_
 
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::enqueue_copy># is [code]#true# or
-  [code]#khr::is_property_list_for_v<PropertyOrList,
+* [code]#khr::is_property_or_list_for_v<PropertyOrList,
   khr::property::tag::enqueue_copy># is [code]#true#; and
 * [code]#T# is <<device-copyable>>.
 
@@ -754,12 +712,8 @@ void enqueue_memset(const queue& q, void* ptr, int value, size_t numBytes, Prope
 } // namespace sycl::khr
 ----
 
-_Constraints:_
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::enqueue_copy># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::enqueue_copy># is [code]#true#.
+_Constraints:_ [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::enqueue_copy># is [code]#true#.
 
 _Mandates_: If [code]#PropertyOrList# is a property list, it does not contain
 both [api]#khr::property::wait_event# and [api]#khr::property::wait_events#.
@@ -788,9 +742,7 @@ void enqueue_fill(const queue& q, T* ptr, const T& pattern, size_t count, Proper
 
 _Constraints:_
 
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::enqueue_set_or_fill># is [code]#true# or
-  [code]#khr::is_property_list_for_v<PropertyOrList,
+* [code]#khr::is_property_or_list_for_v<PropertyOrList,
   khr::property::tag::enqueue_set_or_fill># is [code]#true#; and
 * [code]#T# is <<device-copyable>>.
 
@@ -819,12 +771,8 @@ void enqueue_prefetch(const queue& q, void* ptr, size_t numBytes, PropertyOrList
 } // namespace sycl::khr
 ----
 
-_Constraints:_
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::enqueue_prefetch># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::enqueue_prefetch># is [code]#true#.
+_Constraints:_ [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::enqueue_prefetch># is [code]#true#.
 
 _Mandates_: If [code]#PropertyOrList# is a property list, it does not contain
 both [api]#khr::property::wait_event# and [api]#khr::property::wait_events#.
@@ -851,12 +799,8 @@ void enqueue_mem_advise(const queue& q, void* ptr, size_t numBytes, int advice, 
 } // namespace sycl::khr
 ----
 
-_Constraints:_
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::enqueue_mem_advise># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::enqueue_mem_advise># is [code]#true#.
+_Constraints:_ [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::enqueue_mem_advise># is [code]#true#.
 
 _Mandates_: If [code]#PropertyOrList# is a property list, it does not contain
 both [api]#khr::property::wait_event# and [api]#khr::property::wait_events#.
@@ -885,12 +829,8 @@ void enqueue_barrier(const queue& q, PropertyOrList props = {});
 } // namespace sycl::khr
 ----
 
-_Constraints:_
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::enqueue_barrier># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::enqueue_barrier># is [code]#true#.
+_Constraints:_ [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::enqueue_barrier># is [code]#true#.
 
 _Mandates_: If [code]#PropertyOrList# is a property list, it does not contain
 both [api]#khr::property::wait_event# and [api]#khr::property::wait_events#.
@@ -924,12 +864,8 @@ void enqueue_signal_event(const queue& q, const event& e, PropertyOrList props =
 } // namespace sycl::khr
 ----
 
-_Constraints:_
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::enqueue_signal_event># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::enqueue_signal_event># is [code]#true#.
+_Constraints:_ [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::enqueue_signal_event># is [code]#true#.
 
 _Mandates_: If [code]#PropertyOrList# is a property list, it does not contain
 both [api]#khr::property::wait_event# and [api]#khr::property::wait_events#.
@@ -963,12 +899,8 @@ void enqueue_wait_event(const queue& q, const event& e, PropertyOrList props = {
 } // namespace sycl::khr
 ----
 
-_Constraints:_
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::enqueue_wait_event># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::enqueue_wait_event># is [code]#true#.
+_Constraints:_ [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::enqueue_wait_event># is [code]#true#.
 
 _Effects:_ Enqueues an event barrier.
 Any commands submitted after this barrier cannot begin execution until the
@@ -993,12 +925,8 @@ void enqueue_wait_events(const queue& q, std::span<const event> evts, PropertyOr
 } // namespace sycl::khr
 ----
 
-_Constraints_ (1-2):
-
-* [code]#khr::is_property_for_v<PropertyOrList,
-  khr::property::tag::enqueue_wait_event># is [code]#true#, or
-* [code]#khr::is_property_list_for_v<PropertyOrList,
-  khr::property::tag::enqueue_wait_event># is [code]#true#.
+_Constraints_ (1-2): [code]#khr::is_property_or_list_for_v<PropertyOrList,
+khr::property::tag::enqueue_wait_event># is [code]#true#.
 
 _Effects_ (1)-(2): Enqueues an event barrier.
 Any commands submitted after this barrier cannot begin execution until the
