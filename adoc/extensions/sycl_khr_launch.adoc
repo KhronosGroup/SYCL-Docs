@@ -1212,8 +1212,13 @@ struct use_kernel_bundle;
 } // namespace sycl::khr::property
 ----
 
-When a command is submitted with this property, the command is submitted using a
-<<device-image>> from the kernel bundle.
+When a kernel is launched with this property, the kernel is launched using a
+<<device-image>> from [code]#execBundle# that is compatible with queue's device.
+If [code]#execBundle# contains multiple versions of the kernel in device images
+that are compatible with the queue's device, the version that is selected is
+implementation-defined.
+If [code]#execBundle# does not contain any kernel in a compatible device image,
+the kernel invocation command fails with an exception.
 
 The following traits inherit from [code]#std::true_type#:
 
@@ -1256,3 +1261,28 @@ In those specifications, _applying_ [code]#props# to [code]#h# means:
 
 {note}No [code]#event# object is created for the command unless [code]#props#
 contains [code]#property::signal_event#.{endnote}
+
+Exception from the core spec when launching a kernel:
+
+* `errc::nd_range` for an nd-range kernel if the global size defined in the
+  associated executionRange defines a non-zero index space which is not evenly
+  divisible by the local size in each dimension.
+* `errc::invalid` for any launch with a `kernel` object if the `kernel` object
+  does not represent a backend interop kernel or device built-in kernel.
+* `errc::kernel_not_supported` for any launch with a `kernel` object if the
+  `kerenel` object is not compatible with the device associated with `q`.
+* `errc::kernel_not_supported` for any launch using a kernel bundle if the
+  bundle does not contain the requested kernel in a device image that is
+  compatible with the device associated with `q`.
+* `errc::kernel_not_supported` if the kernel uses an optional feature that is
+  not supported by the device associated with `q`.
+* `errc::kernel_not_supported` if the kernel is decorated with
+  `reqd_work_group_size` and the work-group size is not supported by the device
+  associated with `q`.
+* `errc::nd_range` if the kernel is decorated with `reqd_work_group_size` and
+  launch's work-group size does not match the value in `reqd_work_group_size`.
+* `errc::kernel_not_supported` if the kernel is decorated with
+  `reqd_sub_group_size` and the sub-group size is not supported by the device
+  associated with `q`.
+* `errc::kernel_not_supported` if the kernel is decorated with `device_has` and
+  the device associated with `q` does not have one of the listed aspects.
